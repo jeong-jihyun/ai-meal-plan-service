@@ -6,6 +6,7 @@ import { label } from "@/lib/date";
 import { reasons } from "@/lib/care";
 import { choices, dayPlan } from "@/lib/plan";
 import type { Profile } from "@/lib/profile";
+import { menuKcal } from "@/lib/foods";
 import { useKcal, useMyKcal, usePicks } from "@/lib/store";
 import { DemoBar, Gate } from "./Gate";
 import { Icon } from "./icons";
@@ -33,7 +34,7 @@ function Body({ date, slot, back, p }: Props & { p: Profile }) {
             <button aria-pressed={now === menu.id} onClick={() => { pick(`${date}:${slot}`, menu.id); router.replace(back); }}>
               <span className="pick-text">
                 <b>{wrapName(menu.name)}</b>
-                <span className="meta">{[`${menu.minutes}분`, showKcal && `약 ${mine[menu.id] ?? menu.kcal}kcal`, reasons(fit, wish.why)].filter(Boolean).join(" · ")}</span>
+                <span className="meta">{[`${menu.minutes}분`, showKcal && `약 ${menuKcal(menu, mine)}kcal`, reasons(fit, wish.why)].filter(Boolean).join(" · ")}</span>
                 {verdict.status === "check" && <span className="meta"><span className="tag check">성분 확인 필요</span> {verdict.why.join(", ")}</span>}
               </span>
               {now === menu.id && <Icon name="check" />}

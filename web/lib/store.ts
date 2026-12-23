@@ -6,7 +6,8 @@ import type { Picks } from "./plan";
 import { addDays } from "./date";
 import { parseMyKcal } from "./foods";
 import type { MyKcal } from "./foods";
-import { parseLog } from "./log";
+import { fromMenu, parseLog } from "./log";
+import { menuById } from "./menus";
 import type { Entry, Log } from "./log";
 import { parseShop } from "./shopping";
 import type { ShopState } from "./shopping";
@@ -38,10 +39,10 @@ export function useFlag(key: string): [boolean, (v: boolean) => void] {
 /** 칼로리를 보여도 되는지. 마이의 스위치나 "숫자를 숨겨요" 설정이면 어디에도 보이지 않는다. */
 export const useKcal = (p: Profile) => !useFlag("hideKcal")[0] && !p.quiet;
 
-/** 메뉴마다 직접 고친 칼로리. 그 메뉴가 나오는 모든 화면에 쓴다. set(번호, null)은 원래 값으로 */
-export function useMyKcal(): [MyKcal, (id: string, v: number | null) => void] {
+/** 식단 음식마다 직접 고친 칼로리. 그 음식이 든 모든 메뉴에 쓴다. set(이름, null)은 원래 값으로 */
+export function useMyKcal(): [MyKcal, (name: string, v: number | null) => void] {
   const raw = useSyncExternalStore(subscribe, () => read("kcal"), () => null);
-  const set = useCallback((id: string, v: number | null) => { const { [id]: _, ...rest } = parseMyKcal(read("kcal")); write("kcal", JSON.stringify(v === null ? rest : { ...rest, [id]: v })); }, []);
+  const set = useCallback((name: string, v: number | null) => { const { [name]: _, ...rest } = parseMyKcal(read("kcal")); write("kcal", JSON.stringify(v === null ? rest : { ...rest, [name]: v })); }, []);
   return [useMemo(() => parseMyKcal(raw), [raw]), set];
 }
 
@@ -83,7 +84,7 @@ export function usePicks(): [Picks, (key: string, menuId: string) => void] {
   const pick = useCallback((key: string, id: string) => {
     write("picks", JSON.stringify({ ...parsePicks(read("picks")), [key]: id }));
     const e = readLog()[key];
-    if (e) setLog(key, { ...e, menu: id, text: undefined, food: undefined, kcal: undefined });
+    if (e) setLog(key, fromMenu(menuById(id)!, parseMyKcal(read("kcal")), e.feel));
   }, [setLog]);
   return [useMemo(() => ({ ...parsePicks(raw), ...Object.fromEntries(Object.entries(log).flatMap(([k, e]) => (e.menu ? [[k, e.menu]] : []))) }), [raw, log]), pick];
 }

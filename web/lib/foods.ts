@@ -1,5 +1,6 @@
 import type { Entry } from "./log.ts";
-import { menuById } from "./menus.ts";
+import { DISHES, dishesOf } from "./menus.ts";
+import type { Menu } from "./menus.ts";
 
 /**
  * 직접 적은 음식의 칼로리. 식약처 "외식 영양성분 자료집" 2012·2015·2017년판에 실린 1인분 실측값(이름|1인분 g|kcal).
@@ -179,16 +180,18 @@ export const foodByName = (name: string) => BY_NAME.get(name);
 /** 흔히 다르게 적는 말을 자료집 이름에 맞춘다. */
 const same = (s: string) => s.replace(/\s/g, "").replace(/짜장/g, "자장").replace(/쇠고기/g, "소고기").replace(/계란/g, "달걀").replace(/야채/g, "채소").replace(/순댓국/g, "순대국")
   .replace(/만두국/g, "만둣국").replace(/선지국/g, "선짓국").replace(/(후라이드|프라이드)?치킨(?!버거)/g, "닭튀김").replace(/떡복이|떡볶기/g, "떡볶이").replace(/^냉면$/, "물냉면");
-const KEYS = FOODS.map((f) => ({ f, key: same(f.name) }));
+/** 찾을 수 있는 음식: 자료집 음식 먼저, 다음은 식단에 나오는 음식(1인분 무게 모름, 추정치) */
+export type Found = { name: string; grams?: number; kcal: number };
+const KEYS = [...FOODS, ...[...DISHES.values()].filter((d) => !BY_NAME.has(d.name))].map((f: Found) => ({ f, key: same(f.name) }));
 /** 이름이 똑같은 음식 */
 export const exactFood = (text: string) => KEYS.find((x) => x.key === same(text))?.f;
 /** 적은 말과 비슷한 음식 4개까지. "친구와 국밥"처럼 다른 말이 섞여도 찾는다. */
-export function similarFoods(text: string): Food[] {
-  const whole = same(text), words = [whole, ...text.split(/\s+/).map(same)].filter((w) => w.length >= 2);
-  const score = (key: string) => Math.max(0, ...words.map((w) => (key === w ? 100 : key.startsWith(w) || key.endsWith(w) ? 60 : key.includes(w) ? 40 : w.includes(key) ? 50 : 0))) ;
+export function similarFoods(text: string): Found[] {
+  const whole = same(text), words = [whole, ...text.split(/\s+/).map(same)].filter((w) => w.length >= 2 || w === whole && w);
+  const score = (key: string) => Math.max(0, ...words.map((w) => (key === w ? 100 : w.length < 2 ? 0 : key.startsWith(w) || key.endsWith(w) ? 60 : key.includes(w) ? 40 : key.length > 1 && w.includes(key) ? 50 : 0)));
   return KEYS.map((x) => ({ f: x.f, s: score(x.key), n: x.key.length })).filter((x) => x.s).sort((a, b) => b.s - a.s || a.n - b.n).slice(0, 4).map((x) => x.f);
 }
-/** 메뉴마다 직접 고친 칼로리 {메뉴 번호: kcal} */
+/** 식단에 나오는 음식마다 직접 고친 칼로리 {음식 이름: kcal}. 그 음식이 든 모든 메뉴에 쓴다. */
 export type MyKcal = Record<string, number>;
 /** 0~5000 정수만. 아니면 null */
 export function parseKcal(v: unknown): number | null {
@@ -196,11 +199,13 @@ export function parseKcal(v: unknown): number | null {
   return Number.isInteger(n) && n >= 0 && n <= 5000 ? n : null;
 }
 export function parseMyKcal(raw: string | null): MyKcal {
-  try { return Object.fromEntries(Object.entries((JSON.parse(raw ?? "{}") ?? {}) as MyKcal).filter(([id, k]) => menuById(id) && parseKcal(k) !== null)); } catch { return {}; }
+  try { return Object.fromEntries(Object.entries((JSON.parse(raw ?? "{}") ?? {}) as MyKcal).filter(([name, k]) => DISHES.has(name) && parseKcal(k) !== null)); } catch { return {}; }
 }
-/** 이 끼니만 고친 값을 뺀 칼로리. 모르면 null */
-export const baseKcal = (e: Entry, mine: MyKcal = {}): number | null => (e.menu ? mine[e.menu] ?? menuById(e.menu)?.kcal : e.food ? foodByName(e.food)?.kcal : undefined) ?? null;
-/** 먹은 끼니의 칼로리. 모르면 null */
-export const entryKcal = (e: Entry, mine: MyKcal = {}): number | null => e.kcal ?? baseKcal(e, mine);
+export const menuKcal = (menu: Menu, mine: MyKcal) => dishesOf(menu).reduce((n, d) => n + (mine[d.name] ?? d.kcal), 0);
+/** 먹은 끼니의 음식별 칼로리 합. unknown = 칼로리를 모르는 음식 수. 아는 음식이 하나도 없으면 kcal은 null */
+export function entryKcal(e: Entry): { kcal: number | null; unknown: number } {
+  const known = e.foods.map((f) => f.kcal).filter((k) => k !== null);
+  return { kcal: known.length ? known.reduce((a, b) => a + b, 0) : null, unknown: e.foods.length ? e.foods.length - known.length : 1 };
+}
 /** 합계는 10단위로 어림한다(모두 추정치라서). */
 export const about = (n: number) => (Math.round(n / 10) * 10).toLocaleString("ko-KR");

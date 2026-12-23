@@ -5,7 +5,7 @@ import { WEEKDAYS, addDays, shortLabel, weekStart, weekdayIndex } from "@/lib/da
 import { weekPlan } from "@/lib/plan";
 import type { Profile } from "@/lib/profile";
 import Link from "next/link";
-import { about } from "@/lib/foods";
+import { about, menuKcal } from "@/lib/foods";
 import { useKcal, useMyKcal, usePicks } from "@/lib/store";
 import { DemoBar, Gate } from "./Gate";
 
@@ -46,7 +46,7 @@ function Body({ today, profile, demo }: { today: string; profile: Profile; demo:
                     <div>
                       <span className="slot">{name}</span>
                       <Link href={`/menu/${menu.id}`}><b>{wrapName(menu.name)}</b></Link>
-                      {showKcal && <span className="kcal">약 {mine[menu.id] ?? menu.kcal}kcal</span>}
+                      {showKcal && <span className="kcal">약 {menuKcal(menu, mine)}kcal</span>}
                       {meal.verdict.status === "check" && <span className="tag check">성분 확인 필요</span>}
                     </div>
                     {!demo && <Link className="mini-link" href={`/pick?date=${d.date}&slot=${meal.slot}&from=week`} aria-label={`${WEEKDAYS[i]}요일 ${name} 바꾸기`}>바꾸기</Link>}
@@ -54,7 +54,7 @@ function Body({ today, profile, demo }: { today: string; profile: Profile; demo:
                 );
               })}
             </ul>
-            {showKcal && <p className="kcal day-sum">합계 약 {about(d.meals.reduce((n, m) => n + (m.menu ? mine[m.menu.id] ?? m.menu.kcal : 0), 0))}kcal</p>}
+            {showKcal && <p className="kcal day-sum">합계 약 {about(d.meals.reduce((n, m) => n + (m.menu ? menuKcal(m.menu, mine) : 0), 0))}kcal</p>}
           </section>
         ))}
       </div>
