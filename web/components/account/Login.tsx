@@ -8,8 +8,8 @@ import { agree, check, choose, sb, signOut, startAccount, useAccount } from "@/l
 import { Icon } from "../icons";
 
 const WAIT = 60;
-/** 공용 Supabase의 Redirect URLs에 이 앱 주소가 등록된 뒤에 true로 바꾼다. 등록 전에는 로그인한 사람이 다른 앱으로 돌아간다. */
-const SOCIAL = false;
+/** 공용 Supabase의 Redirect URLs에 이 앱 주소가 있어야 한다(2026-12-24 등록). 빠지면 로그인한 사람이 다른 앱으로 돌아간다. */
+const SOCIAL = true;
 export function Login() {
   const a = useAccount(), router = useRouter(), [ready, setReady] = useState(false);
   useEffect(() => { void startAccount(true).finally(() => setReady(true)); }, []);
