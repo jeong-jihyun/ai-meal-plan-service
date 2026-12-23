@@ -182,6 +182,17 @@ fieldset { border: 0; margin: 26px 0 0; padding: 0; min-width: 0; } legend, .wor
 .care-chips { display: flex; flex-wrap: wrap; gap: 2px 14px; } .care-chips a { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; font-size: 15px; font-weight: 700; color: var(--primary); }
 .tip { position: relative; padding-left: 14px; font-size: 14px; color: var(--dark); } .tip::before { content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .meal .tags { margin: 0; } .meal-foot .link { margin-right: 4px; } .meal-foot .eat, .meal-foot .later { margin-left: auto; }
+/* 건강 식단 뉴스 */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.news-list a { position: relative; }
+.news { margin-top: 24px; } .news .panel-head { margin-bottom: 6px; } .news h2 { font-size: 18px; font-weight: 800; }
+.news-list { border: 1px solid var(--line); border-radius: var(--r-card); background: #fff; padding: 0 16px; }
+.news-list li + li { border-top: 1px solid var(--line); } .news-list a { display: grid; gap: 4px; padding: 14px 0; min-height: 72px; align-content: center; } .news-list b { font-weight: 600; line-height: 1.45; word-break: keep-all; overflow-wrap: anywhere; }
+.news-why { margin: -4px 0 8px; font-size: 13px; color: var(--muted); }
+.news-list.wait li { height: 78px; }
+.news-meta { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); } .news-meta em { font-style: normal; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--soft); color: var(--dark); } .news-meta em.recall { background: var(--warn-bg); color: var(--warn); }
+.news-empty { border: 1px solid var(--line); border-radius: var(--r-card); background: #fff; padding: 16px; } .news-empty p:last-child { display: flex; flex-wrap: wrap; gap: 0 16px; }
+.news-tags { margin-bottom: 12px; }
 .guides { margin-top: 24px; } .guides h2 { font-size: 18px; font-weight: 800; margin-bottom: 10px; }
 .guides ul { display: grid; gap: 8px; } .guides a { display: block; height: 100%; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: #fff; } .guides b { display: block; } .guides span { font-size: 14px; color: var(--muted); }
 .menu-top { display: flex; align-items: center; gap: 18px; } .menu-top > div { min-width: 0; display: grid; gap: 4px; }

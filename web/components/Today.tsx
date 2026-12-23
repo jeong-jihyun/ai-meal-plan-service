@@ -10,6 +10,7 @@ import { useEaten, useFlag, usePicks } from "@/lib/store";
 import { CareNote, Guides, Why } from "./Care";
 import { DemoBar, Gate } from "./Gate";
 import { Icon } from "./icons";
+import { NewsBox } from "./News";
 import { Plate } from "./Plate";
 
 const slotName = (id: Slot) => SLOTS.find((s) => s.id === id)!.name;
@@ -111,6 +112,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
         </ul>
       </section>
     </div>
+    <NewsBox p={profile} />
     <Guides p={profile} />
     </>
   );

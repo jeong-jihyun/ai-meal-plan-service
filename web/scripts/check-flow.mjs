@@ -87,7 +87,20 @@ await p.goto(base + "/week"); await p.locator(".week").waitFor(); text = await p
 ok("병원에서 피하라고 한 음식이 빠짐", !text.includes("두부"));
 ok("숫자 숨기기를 켜면 열량이 안 보임", !text.includes("kcal"));
 
-// 6. 지우기
+// 6. 건강 식단 뉴스 (저장해 둔 예시로, 그다음 못 불러온 경우)
+let feed = await (await import("node:fs/promises")).readFile(new URL("../tests/fixtures/news.json", import.meta.url), "utf8");
+await p.route("**/api/news", (r) => r.fulfill({ body: feed, contentType: "application/json" }));
+await p.goto(base); await p.locator(".news-list b").first().waitFor();
+ok("첫 페이지에 뉴스 3개, 원문은 두 기관 주소", (await p.locator(".news-list a").count()) === 3 && (await p.locator(".news-list a").evaluateAll((a) => a.every((x) => /^https:\/\/www\.(mfds|kdca)\.go\.kr\//.test(x.href) && x.target === "_blank"))));
+ok("숫자를 숨긴 사람에게 체중 소식이 안 보임", !(await p.locator(".news").innerText()).includes("체중"));
+await p.locator(".news").getByRole("link", { name: "전체 보기" }).click(); await title("건강 식단 뉴스"); await p.locator(".news-list b").first().waitFor();
+const all = await p.locator(".news-list a").count(); await btn("식중독").click();
+ok("뉴스 종류로 골라 보기", all > 3 && (await p.locator(".news-list em").allInnerTexts()).every((x) => x === "식중독"));
+await p.getByRole("link", { name: "오늘 화면으로" }).click(); await title("의 끼니"); ok("뉴스에서 첫 페이지로 돌아옴", true);
+feed = JSON.stringify({ items: [], failed: ["식약처", "질병관리청"] }); await p.goto(base); await p.locator(".news-empty").waitFor();
+ok("뉴스를 못 불러와도 식단은 나오고 기관 링크를 줌", (await p.locator(".meal").count()) >= 3 && (await p.locator(".news-empty a").count()) === 2);
+
+// 7. 지우기
 await my(); await btn("기록 지우기").click(); await btn("모두 지우기").click(); await p.locator(".demo").waitFor(); ok("지우면 예시 상태로", true);
 ok("기기에 남은 기록 없음", (await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("mealmap:")).length)) === 0);
 ok("화면 오류 없음 " + errs.join("|"), errs.length === 0);

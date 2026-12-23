@@ -12,8 +12,10 @@
     "/setup?step=3",
     "/setup?step=4",
     "/guide/kidney",
-    "/menu/d2"
+    "/menu/d2",
+    "/news"
   ],
+  "mock": { "/api/news": "tests/fixtures/news.json" },
   "sizes": [
     [
       320,

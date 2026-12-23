@@ -25,6 +25,8 @@ for (const [w, h] of sizes) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h } });
   // 설정(layout-check.config.json)의 localStorage 값을 미리 넣어, 처음 설정을 마친 상태로 본다.
   if (cfg.localStorage) await ctx.addInitScript((v) => { for (const [k, x] of Object.entries(v)) if (localStorage.getItem(k) === null) localStorage.setItem(k, x); }, cfg.localStorage);
+  // 바깥에서 받아 오는 자료는 저장해 둔 예시로 바꿔, 언제 돌려도 같은 화면을 본다(내 PC에서 볼 때만).
+  if (cfg.mock && base.includes("localhost")) for (const [url, file] of Object.entries(cfg.mock)) await ctx.route("**" + url, (r) => r.fulfill({ path: file, contentType: "application/json" }));
   const page = await ctx.newPage();
   let consoleErrors = [];
   page.on("console", (m) => { if (m.type() === "error" && !m.text().startsWith("Failed to load resource")) consoleErrors.push(m.text().slice(0, 160)); });
