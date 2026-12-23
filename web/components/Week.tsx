@@ -26,6 +26,7 @@ function Body({ today, profile, demo }: { today: string; profile: Profile; demo:
     <>
       <header className="page-head">
         <div>
+          <p className="eyebrow">WEEK PLAN</p>
           <h1>주간 식단</h1>
           <p>{shortLabel(start)} ~ {shortLabel(addDays(start, 6))}</p>
         </div>

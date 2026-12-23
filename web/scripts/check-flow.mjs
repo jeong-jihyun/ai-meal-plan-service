@@ -103,7 +103,7 @@ await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("mealmap:prof
 
 // 장보기
 await p.goto(base + "/shop"); await p.getByRole("button", { name: "다음 주" }).click(); await p.locator(".goods").first().waitFor();
-const sum = () => p.locator(".shop-sum b").innerText(), first = p.locator(".aisle .good input").first(), item = (await first.getAttribute("aria-label")).replace(" 샀어요", "");
+const sum = () => p.locator(".shop-sum b").innerText(), first = p.locator(".aisle .buy input").first(), item = (await first.getAttribute("aria-label")).replace(" 샀어요", "");
 ok("장보기: 병원에서 피하라고 한 재료가 없음", !(await p.locator(".good-name b").allInnerTexts()).some((x) => x.includes("두부")));
 await first.click(); await p.locator(".ready").getByText(item, { exact: true }).waitFor(); ok("산 재료가 준비한 재료로 옮겨짐", (await sum()).includes("1개 준비"));
 await p.locator(".have").first().click(); await p.locator(".ready").getByText("집에 있음").waitFor(); ok("집에 있는 재료 표시", (await sum()).includes("2개 준비"));

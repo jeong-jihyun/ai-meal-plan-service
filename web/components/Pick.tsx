@@ -24,7 +24,7 @@ function Body({ date, slot, back, p }: Props & { p: Profile }) {
     <div className="narrow">
       <header className="page-head pick-head">
         <button className="icon-btn" aria-label="뒤로" onClick={() => router.replace(back)}><Icon name="left" /></button>
-        <div><h1>{SLOTS.find((s) => s.id === slot)!.name} 바꾸기</h1><p>{label(date)}</p></div>
+        <div><p className="eyebrow">CHANGE MENU</p><h1>{SLOTS.find((s) => s.id === slot)!.name} 바꾸기</h1><p>{label(date)}</p></div>
       </header>
       <CareNote p={p} />
       {p.care.length + p.wish.length > 0 && !p.quiet && <p className="lead">{[p.care.length && "관리 목적", p.wish.length && "바라는 식사"].filter(Boolean).join("과 ")}에 잘 맞는 메뉴부터 보여 드려요.</p>}

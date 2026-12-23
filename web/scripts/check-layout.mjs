@@ -52,7 +52,8 @@ for (const [w, h] of sizes) {
           return b.width > 0 && getComputedStyle(c).display !== "inline" && Math.abs(b.right - edge) > 2;
         }).map((c) => c.tagName.toLowerCase() + "." + String(c.className).split(" ")[0]);
       }).slice(0, 3);
-      return { scroll: d.scrollWidth, client: d.clientWidth, styled, outside, broken, misaligned };
+      const tags = [...document.querySelectorAll(".tag, .pill")].filter((t) => { const b = t.getBoundingClientRect(); return b.width > 0 && (b.height > 30 || t.scrollWidth > t.clientWidth + 1); }).map((t) => t.textContent).slice(0, 3);
+      return { tags, scroll: d.scrollWidth, client: d.clientWidth, styled, outside, broken, misaligned };
     });
     const name = (p.replace(/^\//, "").replace(/[\/?=&]/g, "_") || "home") + ".png";
     const file = path.join(out, `${w}_${name}`);
@@ -63,6 +64,7 @@ for (const [w, h] of sizes) {
     if (status !== 200) add(`열림 실패(상태 ${status})`);
     if (!r.styled) add("스타일(CSS)이 적용되지 않음");
     if (r.scroll > r.client) add(`가로 넘침 ${r.scroll - r.client}px: ${r.outside.join(", ")}`);
+    if (r.tags.length) add(`작은 표시 모양 깨짐: ${r.tags.join(", ")}`);
     if (r.broken.length) add(`깨진 그림: ${r.broken.join(", ")}`);
     if (r.misaligned.length) add(`폭 규칙 어긋남(.narrow 안 오른쪽 끝 불일치): ${r.misaligned.join(", ")}`);
     if (consoleErrors.length) add(`오류: ${[...new Set(consoleErrors)].slice(0, 3).join(" | ")}`);

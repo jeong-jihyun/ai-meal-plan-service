@@ -25,14 +25,14 @@ function Body({ p, demo }: { p: Profile; demo: boolean }) {
   ];
   if (demo) return (
     <div className="narrow">
-      <header className="page-head"><h1>마이</h1></header>
+      <header className="page-head"><div><p className="eyebrow">MY PAGE</p><h1>마이</h1></div></header>
       <DemoBar />
       <section className="panel"><h2>화면 설정</h2><KcalSwitch /></section>
     </div>
   );
   return (
     <div className="narrow">
-      <header className="page-head"><h1>마이</h1></header>
+      <header className="page-head"><div><p className="eyebrow">MY PAGE</p><h1>마이</h1></div></header>
       <section className="panel">
         <div className="panel-head"><h2>식사 관리</h2><Link className="link" href="/setup?step=1&edit=1">바꾸기</Link></div>
         <p>{p.care.map((c) => careById(c)!.name).join(", ") || "골고루 먹기"}</p>

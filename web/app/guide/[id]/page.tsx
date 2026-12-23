@@ -18,7 +18,7 @@ export default async function Page({ params }: P) {
   const tips = [...new Set(care.rules.map((r) => r.tip).filter((t): t is string => !!t))];
   return (
     <div className="narrow">
-      <header className="page-head pick-head"><Link className="icon-btn" href="/" aria-label="오늘 화면으로"><Icon name="left" /></Link><h1>{care.name}</h1></header>
+      <header className="page-head pick-head"><Link className="icon-btn" href="/" aria-label="오늘 화면으로"><Icon name="left" /></Link><div><p className="eyebrow">GUIDE</p><h1>{care.name}</h1></div></header>
       <section className="panel"><h2>이렇게 먹어요</h2><ul className="bullets">{care.points.map((x) => <li key={x}>{x}</li>)}</ul></section>
       {tips.length > 0 && <section className="panel"><h2>끼니에서 바로 할 일</h2><ul className="bullets">{tips.map((x) => <li key={x}>{x}</li>)}</ul></section>}
       <section className="caution"><p><Icon name="alert" size={18} /><b>꼭 알아 두세요</b></p><ul className="bullets">{care.caution.map((x) => <li key={x}>{x}</li>)}</ul></section>

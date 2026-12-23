@@ -18,14 +18,14 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
       strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[name]}</svg>
   );
 }
-/** 로고: 아침·점심·저녁 점 3개와 그릇. 색은 globals.css의 --primary, --accent를 따른다. */
+/** 로고: 아침·점심·저녁 점 3개와 그릇. 색은 globals.css의 --primary를 따른다. */
 export function Logo() {
   return (
     <span className="logo">
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <rect width="64" height="64" rx="16" fill="var(--primary)" />
         <path d="M11 32h42a21 19 0 0 1-13 17.500V52H24v-2.500A21 19 0 0 1 11 32z" fill="#fff" />
-        <circle cx="19" cy="21" r="5" fill="#fff" /><circle cx="32" cy="17" r="5" fill="var(--accent)" /><circle cx="45" cy="21" r="5" fill="#fff" />
+        <circle cx="19" cy="21" r="5" fill="#fff" /><circle cx="32" cy="17" r="5" fill="#FFC94A" /><circle cx="45" cy="21" r="5" fill="#fff" />
       </svg>끼니맵
     </span>
   );

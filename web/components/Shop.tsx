@@ -41,7 +41,7 @@ function Body({ today, p, demo }: { today: string; p: Profile; demo: boolean }) 
   return (
     <div className="narrow">
       <header className="page-head">
-        <div><h1>장보기</h1><p>{shortLabel(from)} ~ {shortLabel(addDays(week, 6))} · {p.people}명</p></div>
+        <div><p className="eyebrow">SHOPPING LIST</p><h1>장보기</h1><p>{shortLabel(from)} ~ {shortLabel(addDays(week, 6))} · {p.people}명</p></div>
         <div className="seg" role="group" aria-label="주 고르기">
           <button aria-pressed={!next} onClick={() => setNext(false)}>이번 주</button>
           <button aria-pressed={next} onClick={() => setNext(true)}>다음 주</button>
@@ -66,7 +66,7 @@ function Body({ today, p, demo }: { today: string; p: Profile; demo: boolean }) 
             <h2>{a.name}</h2>
             <ul className="goods">{list.map(({ item, left }) => (
               <li key={item.name}>
-                <div className="good">
+                <div className="buy">
                   {demo ? <span className="good-name"><b>{item.name}</b><small>{amount(item.name, left.length * p.people)}</small>{uses(item, left)}</span>
                     : <label><input type="checkbox" checked={false} onChange={() => mark(item, "bought")} aria-label={`${item.name} 샀어요`} />
                       <span className="good-name"><b>{item.name}</b><small>{amount(item.name, left.length * p.people)}{left.length < item.uses.length && " 더"}</small>{uses(item, left)}</span></label>}
@@ -82,7 +82,7 @@ function Body({ today, p, demo }: { today: string; p: Profile; demo: boolean }) 
         <WordInput label="더 살 것 적기" hint="예: 키친타월, 물" value={[]} text={word} setText={setWord} onRemove={() => {}}
           onAdd={(w) => { if (!shop.extra.some((x) => x.name === w) && shop.extra.length < 30) save({ ...shop, extra: [...shop.extra, { name: w, done: false }] }); }} />
         {shop.extra.length > 0 && <ul className="goods extra">{shop.extra.map((x) => (
-          <li key={x.name}><div className="good">
+          <li key={x.name}><div className="buy">
             <label><input type="checkbox" checked={x.done} onChange={() => save({ ...shop, extra: shop.extra.map((y) => (y === x ? { ...y, done: !y.done } : y)) })} /><span className="good-name"><b className={x.done ? "off" : undefined}>{x.name}</b></span></label>
             <button className="icon-btn bare" aria-label={`${x.name} 지우기`} onClick={() => save({ ...shop, extra: shop.extra.filter((y) => y !== x) })}><Icon name="close" size={18} /></button>
           </div></li>))}</ul>}
@@ -91,7 +91,7 @@ function Body({ today, p, demo }: { today: string; p: Profile; demo: boolean }) 
       {done.length > 0 && <section className="aisle ready" aria-label="준비한 재료">
         <h2>준비한 재료 {done.length}</h2>
         <ul className="goods">{done.map(({ item }) => (
-          <li key={item.name}><div className="good"><label><input type="checkbox" checked onChange={() => undo(item.name)} aria-label={`${item.name} 되돌리기`} />
+          <li key={item.name}><div className="buy"><label><input type="checkbox" checked onChange={() => undo(item.name)} aria-label={`${item.name} 되돌리기`} />
             <span className="good-name"><b className="off">{item.name}</b><small>{shop.marks[item.name]?.how === "have" ? "집에 있음" : "샀음"}</small></span></label></div></li>
         ))}</ul>
       </section>}

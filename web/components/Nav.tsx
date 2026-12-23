@@ -18,7 +18,7 @@ export function Nav() {
       <Link href="/" className="nav-logo" aria-label="끼니맵 첫 화면"><Logo /></Link>
       <ul>
         {TABS.map((t) => (
-          <li key={t.href} className={t.href === "/shop" ? "center" : undefined}>
+          <li key={t.href}>
             <Link href={t.href} aria-current={path === t.href ? "page" : undefined}>
               <span><Icon name={t.icon} /></span>{t.name}
             </Link>

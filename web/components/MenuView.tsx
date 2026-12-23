@@ -18,7 +18,7 @@ export function MenuView({ id }: { id: string }) {
       const v = judge(menu, p), f = fit(menu, p.care);
       return (
         <div className="narrow">
-          <header className="page-head pick-head"><button className="icon-btn" aria-label="뒤로" onClick={back}><Icon name="left" /></button><h1>{wrapName(menu.name)}</h1></header>
+          <header className="page-head pick-head"><button className="icon-btn" aria-label="뒤로" onClick={back}><Icon name="left" /></button><div><p className="eyebrow">RECIPE</p><h1>{wrapName(menu.name)}</h1></div></header>
           <section className="panel menu-top">
             <Plate groups={menu.groups} size={104} />
             <div>

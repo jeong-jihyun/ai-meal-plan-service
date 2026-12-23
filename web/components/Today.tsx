@@ -38,6 +38,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
     <div className="today">
       <header className="page-head">
         <div>
+          <p className="eyebrow">TODAY</p>
           <h1>{isToday ? "오늘의 끼니" : `${WEEKDAYS[weekdayIndex(day)]}요일의 끼니`}</h1>
           <p>{label(day)}{!demo && day <= today && ` · ${profile.slots.length}끼 중 ${ateOn(day)}끼 먹었어요`}</p>
         </div>
