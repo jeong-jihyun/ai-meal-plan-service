@@ -66,7 +66,9 @@ await btn("간식").click(); await btn("저장").click(); await title("마이");
 ok("끼니 바꾸기 저장", !(await p.locator(".kv").innerText()).includes("간식"));
 await today(); ok("오늘 화면에서 간식이 빠짐", (await p.locator(".meal").count()) === 3);
 await p.goto(base + "/menu/d3"); await p.locator(".steps").waitFor(); const shown = (await p.locator("main").innerText()).includes("kcal");
-await my(); await p.getByRole("switch").click(); await p.goto(base + "/menu/d3"); await p.locator(".steps").waitFor();
+await today(); const kcalOn = (await p.locator(".meals").innerText()).includes("kcal") && (await p.locator(".sum").innerText()).includes("합계");
+await p.goto(base + "/week"); await p.locator(".week").waitFor(); ok("오늘·주간에 칼로리와 합계", kcalOn && (await p.locator(".day-sum").count()) === 7);
+await my(); await p.getByRole("switch").click(); await today(); ok("숫자 숨기기면 오늘 화면에서도 사라짐", !(await p.locator(".today").innerText()).includes("kcal")); await p.goto(base + "/menu/d3"); await p.locator(".steps").waitFor();
 ok("숫자 숨기기", shown && !(await p.locator("main").innerText()).includes("kcal"));
 
 // 4. 바꾸기, 메뉴 상세, 길잡이
@@ -117,7 +119,10 @@ await p.getByRole("button", { name: "지난주" }).click(); await p.locator(".lo
 ok("지난주도 돌아보고 남김", (await p.locator(".log-row b:not(.none)").count()) === 1);
 ok("숫자 숨기기면 식품군 표가 없음", (await p.locator(".grid-week").count()) === 0);
 const quiet = (q) => p.evaluate((q) => { const v = JSON.parse(localStorage.getItem("mealmap:profile")); v.quiet = q; localStorage.setItem("mealmap:profile", JSON.stringify(v)); }, q), lastWeek = async () => { await p.reload(); await p.getByRole("button", { name: "지난주" }).click(); await p.locator(".log-day").nth(6).waitFor(); };
-await quiet(false); await lastWeek(); ok("끄면 먹은 식품군이 표에 보임", (await p.locator(".grid-week i.on").count()) > 0); await quiet(true); await lastWeek();
+await quiet(false); await lastWeek(); ok("끄면 먹은 식품군이 표에 보임", (await p.locator(".grid-week i.on").count()) > 0);
+await p.evaluate(() => localStorage.setItem("mealmap:hideKcal", "0")); await lastWeek(); await p.locator(".log-row").nth(1).click(); await p.getByLabel("다른 걸 먹었다면").fill("짜장면"); await p.locator(".similar button").first().click();
+ok("적은 음식의 칼로리를 자료집에서 찾음", (await p.locator(".log-row").nth(1).innerText()).includes("797kcal") && (await p.locator(".log-day h2").first().innerText()).includes("kcal"));
+await btn("기록 지우기").click(); await quiet(true); await lastWeek();
 await p.locator(".log-row", { has: p.locator("b:not(.none)") }).click(); await btn("기록 지우기").click();
 
 // 장보기

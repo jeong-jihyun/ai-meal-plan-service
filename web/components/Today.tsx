@@ -7,8 +7,9 @@ import { WEEKDAYS, label, weekdayIndex } from "@/lib/date";
 import { dayPlan, groupsOf, weekPlan } from "@/lib/plan";
 import type { Slot } from "@/lib/menus";
 import type { Profile } from "@/lib/profile";
+import { about } from "@/lib/foods";
 import type { Entry } from "@/lib/log";
-import { useLog, usePicks } from "@/lib/store";
+import { useKcal, useLog, usePicks } from "@/lib/store";
 import { CareNote, Guides } from "./Care";
 import { DemoBar, Gate } from "./Gate";
 import { Icon } from "./icons";
@@ -31,6 +32,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
   const [log, setLog] = useLog(), eaten = new Set(Object.keys(log));
   const plan = dayPlan(day, profile, picks), have = groupsOf(plan);
   const lack = GROUPS.filter((g) => !have.includes(g.id)).map((g) => g.name);
+  const showKcal = useKcal(profile), sum = plan.meals.reduce((n, m) => n + (m.menu?.kcal ?? 0), 0);
   const isToday = day === today;
   // 펼쳐 둘 끼니 하나: 누른 것, 아니면 지금 끼니, 아니면 첫 끼니
   const open = picked ?? (isToday && profile.slots.includes(now) ? now : profile.slots[0]);
@@ -82,7 +84,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
             if (!isOpen) return (
               <article key={meal.slot} className={cls}>{slot}
                 <button className="more" aria-expanded={false} onClick={() => setPicked(meal.slot)}>
-                  <b>{wrapName(menu.name)}</b><span className="meta">{menu.minutes}분{check && <span className="warn"> · 성분 확인 필요</span>}</span>
+                  <b>{wrapName(menu.name)}</b><span className="meta">{menu.minutes}분{showKcal && ` · 약 ${menu.kcal}kcal`}{check && <span className="warn"> · 성분 확인 필요</span>}</span>
                 </button>
               </article>
             );
@@ -90,7 +92,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
               <article key={meal.slot} className={cls + " open"}>{slot}
                 <div className="box">
                   <h2>{wrapName(menu.name)}</h2>
-                  <p className="meta">{[`${menu.minutes}분`, reasons(fit, wish.why)].filter(Boolean).join(" · ")}</p>
+                  <p className="meta">{[`${menu.minutes}분`, showKcal && `약 ${menu.kcal}kcal`, reasons(fit, wish.why)].filter(Boolean).join(" · ")}</p>
                   {check && <p className="check-note"><b>성분 확인 필요</b> 포장지에서 살펴보세요: {verdict.why.join(", ")}</p>}
                   <div className="acts">
                     {demo ? null : day <= today
@@ -104,6 +106,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
             );
           })}
         </section>
+        {showKcal && sum > 0 && <p className="groups sum">이날 식단 합계 약 {about(sum)}kcal</p>}
         <p className="groups">{lack.length ? `비어 있는 식품군: ${lack.join(", ")}` : "다섯 가지 식품군이 모두 들어 있어요."}</p>
       </div>
       <aside><NewsBox p={profile} /><Guides p={profile} /></aside>

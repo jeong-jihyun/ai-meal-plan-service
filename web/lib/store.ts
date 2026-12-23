@@ -33,6 +33,9 @@ export function useFlag(key: string): [boolean, (v: boolean) => void] {
   return [raw === "1", useCallback((v: boolean) => write(key, v ? "1" : "0"), [key])];
 }
 
+/** 칼로리를 보여도 되는지. 마이의 스위치나 "숫자를 숨겨요" 설정이면 어디에도 보이지 않는다. */
+export const useKcal = (p: Profile) => !useFlag("hideKcal")[0] && !p.quiet;
+
 const readLog = () => parseLog(read("log"), read("eaten"));
 /** 먹은 기록. set(키, null)은 지우기 */
 export function useLog(): [Log, (key: string, e: Entry | null) => void] {
@@ -71,7 +74,7 @@ export function usePicks(): [Picks, (key: string, menuId: string) => void] {
   const pick = useCallback((key: string, id: string) => {
     write("picks", JSON.stringify({ ...parsePicks(read("picks")), [key]: id }));
     const e = readLog()[key];
-    if (e) setLog(key, { ...e, menu: id, text: undefined });
+    if (e) setLog(key, { ...e, menu: id, text: undefined, food: undefined });
   }, [setLog]);
   return [useMemo(() => ({ ...parsePicks(raw), ...Object.fromEntries(Object.entries(log).flatMap(([k, e]) => (e.menu ? [[k, e.menu]] : []))) }), [raw, log]), pick];
 }
