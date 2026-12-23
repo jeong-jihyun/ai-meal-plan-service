@@ -46,7 +46,7 @@ export function NewsBox({ p }: { p: Profile }) {
   const list = data ? mine(data.items, p, true).slice(0, 3) : [];
   const pinned = hasAllergy(p) && list[0]?.tag === "recall" && list[0].title.includes("알레르기");
   return (
-    <section className="news" aria-labelledby="news-title">
+    <section className="news card" aria-labelledby="news-title">
       <div className="panel-head"><h2 id="news-title">건강 식단 뉴스</h2>{list.length > 0 && <Link className="link" href="/news">전체 보기</Link>}</div>
       {pinned && <p className="news-why">알레르기를 등록하셔서 알레르기 회수 소식을 먼저 보여 드려요.</p>}
       {data === undefined ? <ul className="news-list wait" aria-label="소식을 불러오는 중">{[1, 2, 3].map((i) => <li key={i} />)}</ul>
@@ -72,7 +72,7 @@ function All({ p }: { p: Profile }) {
         {tags.length > 1 && <div className="chips news-tags" role="group" aria-label="소식 종류">
           {[{ id: "all" as const, name: "전체" }, ...tags].map((t) => <button key={t.id} className={"chip" + (tag === t.id ? " on" : "")} aria-pressed={tag === t.id} onClick={() => setTag(t.id)}>{t.name}</button>)}
         </div>}
-        <ul className="news-list">{list.filter((n) => tag === "all" || n.tag === tag).map((n) => <Row key={n.id} n={n} />)}</ul>
+        <ul className="news-list card">{list.filter((n) => tag === "all" || n.tag === tag).map((n) => <Row key={n.id} n={n} />)}</ul>
       </>}
       {data && list.length > 0 && data.failed.length > 0 && <p className="source">{data.failed.join("·")} 소식은 지금 불러오지 못했어요.</p>}
       <p className="source">두 기관의 보도자료 제목에서 식생활과 관련된 것을 자동으로 골랐어요. 빠진 소식이 있을 수 있어요. 누르면 원문이 새 창에서 열려요.</p>

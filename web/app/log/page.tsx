@@ -1,10 +1,9 @@
 import { DayWatcher } from "@/components/DayWatcher";
-import { LogView } from "@/components/LogView";
-import { todayKst } from "@/lib/date";
+import { LogDay } from "@/components/log/LogDay";
+import { readAt } from "@/lib/at";
+import type { Query } from "@/lib/at";
 export const metadata = { title: "기록" };
-export const dynamic = "force-dynamic";
-export default async function Page({ searchParams }: { searchParams: Promise<{ date?: string }> }) {
-  const today = todayKst(), { date } = await searchParams;
-  const ok = typeof date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date)) && date <= today;
-  return <><DayWatcher today={today} /><LogView key={today + (ok ? date : "")} today={today} start={ok ? date! : today} /></>;
+export default async function Page({ searchParams }: { searchParams: Query }) {
+  const at = await readAt(searchParams);
+  return <><DayWatcher today={at.today} /><LogDay key={at.date + at.today} today={at.today} start={at.date} /></>;
 }

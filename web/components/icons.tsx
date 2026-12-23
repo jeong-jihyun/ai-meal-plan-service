@@ -9,6 +9,14 @@ const P = {
   alert: <><path d="M12 3.500l9.500 16.500h-19z" /><path d="M12 10v4.500M12 17.300v.2" /></>,
   plus: <path d="M12 5v14M5 12h14" />,
   close: <path d="M6 6l12 12M18 6L6 18" />,
+  breakfast: <path d="M3 18h18M6 14a6 6 0 0 1 12 0M12 4v2M4.500 8L6 9.500M19.500 8L18 9.500" />,
+  lunch: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600L7 7M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400" /></>,
+  dinner: <path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10z" />,
+  snack: <path d="M12 8c-5-3-8 1-7 6s4 7 7 5c3 2 6 0 7-5s-2-9-7-6zM12 8c0-2 1-4 3-4" />,
+  search: <><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></>,
+  fire: <path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3 0-6 2-9z" />,
+  minus: <path d="M5 12h14" />,
+  star: <path d="M12 4l2.500 5.200 5.500.8-4 4 1 5.600-5-2.700-5 2.700 1-5.600-4-4 5.500-.8z" />,
   right: <path d="M9 18l6-6-6-6" />,
 };
 export type IconName = keyof typeof P;

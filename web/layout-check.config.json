@@ -5,6 +5,12 @@
     "/week",
     "/shop",
     "/log",
+    "/log/meal?date=2026-12-22&slot=lunch",
+    "/log/meal?date=2026-12-24&slot=dinner",
+    "/log/find?date=2026-12-24&slot=dinner",
+    "/log/food",
+    "/log/set?name=평일 아침",
+    "/log/week",
     "/my",
     "/pick?date=2026-12-23&slot=lunch",
     "/setup?step=1",
@@ -16,7 +22,9 @@
     "/menu/d2",
     "/news"
   ],
-  "mock": { "/api/news": "tests/fixtures/news.json" },
+  "mock": {
+    "/api/news": "tests/fixtures/news.json"
+  },
   "sizes": [
     [
       320,
@@ -37,6 +45,12 @@
   ],
   "outDir": "layout-check",
   "localStorage": {
-    "mealmap:profile": "{\"v\": 3, \"allergens\": [\"shrimp\", \"egg\", \"walnut\"], \"otherAllergies\": [\"키위\"], \"dislikes\": [\"오이\"], \"slots\": [\"breakfast\", \"lunch\", \"dinner\", \"snack\"], \"people\": 2, \"maxMinutes\": 0, \"budget\": 100000, \"care\": [\"sugar\", \"pressure\"], \"quiet\": false, \"wish\": [\"fish\", \"notSpicy\", \"quickMorning\", \"mildSalt\"], \"line\": \"매운 건 못 먹고 생선을 좋아해요, 아침이 바빠요\", \"clinicAvoid\": [\"바나나\"], \"memo\": \"나트륨 하루 2,000mg\"}"
+    "mealmap:profile": "{\"v\": 3, \"allergens\": [\"shrimp\", \"egg\", \"walnut\"], \"otherAllergies\": [\"키위\"], \"dislikes\": [\"오이\"], \"slots\": [\"breakfast\", \"lunch\", \"dinner\", \"snack\"], \"people\": 2, \"maxMinutes\": 0, \"budget\": 100000, \"care\": [\"sugar\", \"pressure\"], \"quiet\": false, \"wish\": [\"fish\", \"notSpicy\", \"quickMorning\", \"mildSalt\"], \"line\": \"매운 건 못 먹고 생선을 좋아해요, 아침이 바빠요\", \"clinicAvoid\": [\"바나나\"], \"memo\": \"나트륨 하루 2,000mg\"}",
+    "mealmap:log": "{\"2026-12-19:breakfast\": {\"foods\": [{\"name\": \"그릭요거트\", \"qty\": 1, \"kcal\": 130, \"nut\": {\"c\": 8, \"p\": 14, \"f\": 5}}, {\"name\": \"바나나\", \"qty\": 1, \"kcal\": 90, \"nut\": {\"c\": 23, \"p\": 1, \"f\": 0}}], \"feel\": \"good\"}, \"2026-12-19:lunch\": {\"foods\": [{\"name\": \"굴국밥\", \"qty\": 1, \"kcal\": 683, \"nut\": {\"c\": 88.4, \"p\": 42.4, \"f\": 17.8}}, {\"name\": \"배추김치\", \"qty\": 1, \"kcal\": 19, \"nut\": {\"c\": 3, \"p\": 1, \"f\": 0}}]}, \"2026-12-19:dinner\": {\"foods\": [{\"name\": \"고등어 무조림\", \"qty\": 1, \"kcal\": 320, \"nut\": {\"c\": 12, \"p\": 28, \"f\": 18}}, {\"name\": \"현미밥\", \"qty\": 0.5, \"kcal\": 250, \"nut\": {\"c\": 53, \"p\": 5, \"f\": 2}}, {\"name\": \"엄마표 집밥 반찬 여러 가지\", \"qty\": 1, \"kcal\": null}]}, \"2026-12-20:breakfast\": {\"foods\": [{\"name\": \"그릭요거트\", \"qty\": 1, \"kcal\": 130, \"nut\": {\"c\": 8, \"p\": 14, \"f\": 5}}, {\"name\": \"바나나\", \"qty\": 1, \"kcal\": 90, \"nut\": {\"c\": 23, \"p\": 1, \"f\": 0}}], \"feel\": \"good\"}, \"2026-12-20:lunch\": {\"foods\": [{\"name\": \"굴국밥\", \"qty\": 1, \"kcal\": 683, \"nut\": {\"c\": 88.4, \"p\": 42.4, \"f\": 17.8}}, {\"name\": \"배추김치\", \"qty\": 1, \"kcal\": 19, \"nut\": {\"c\": 3, \"p\": 1, \"f\": 0}}, {\"name\": \"사과\", \"qty\": 1, \"kcal\": 100, \"nut\": {\"c\": 26, \"p\": 0, \"f\": 0}}]}, \"2026-12-20:dinner\": {\"foods\": [{\"name\": \"고등어 무조림\", \"qty\": 1, \"kcal\": 320, \"nut\": {\"c\": 12, \"p\": 28, \"f\": 18}}, {\"name\": \"현미밥\", \"qty\": 0.5, \"kcal\": 250, \"nut\": {\"c\": 53, \"p\": 5, \"f\": 2}}, {\"name\": \"엄마표 집밥 반찬 여러 가지\", \"qty\": 1, \"kcal\": null}]}, \"2026-12-21:breakfast\": {\"foods\": [{\"name\": \"그릭요거트\", \"qty\": 1, \"kcal\": 130, \"nut\": {\"c\": 8, \"p\": 14, \"f\": 5}}, {\"name\": \"바나나\", \"qty\": 1, \"kcal\": 90, \"nut\": {\"c\": 23, \"p\": 1, \"f\": 0}}], \"feel\": \"good\"}, \"2026-12-21:lunch\": {\"foods\": [{\"name\": \"굴국밥\", \"qty\": 1, \"kcal\": 683, \"nut\": {\"c\": 88.4, \"p\": 42.4, \"f\": 17.8}}, {\"name\": \"배추김치\", \"qty\": 1, \"kcal\": 19, \"nut\": {\"c\": 3, \"p\": 1, \"f\": 0}}]}, \"2026-12-22:breakfast\": {\"foods\": [{\"name\": \"그릭요거트\", \"qty\": 1, \"kcal\": 130, \"nut\": {\"c\": 8, \"p\": 14, \"f\": 5}}, {\"name\": \"바나나\", \"qty\": 1, \"kcal\": 90, \"nut\": {\"c\": 23, \"p\": 1, \"f\": 0}}], \"feel\": \"good\"}, \"2026-12-22:lunch\": {\"foods\": [{\"name\": \"굴국밥\", \"qty\": 1, \"kcal\": 683, \"nut\": {\"c\": 88.4, \"p\": 42.4, \"f\": 17.8}}, {\"name\": \"배추김치\", \"qty\": 1, \"kcal\": 19, \"nut\": {\"c\": 3, \"p\": 1, \"f\": 0}}, {\"name\": \"사과\", \"qty\": 1, \"kcal\": 100, \"nut\": {\"c\": 26, \"p\": 0, \"f\": 0}}]}, \"2026-12-22:dinner\": {\"foods\": [{\"name\": \"고등어 무조림\", \"qty\": 1, \"kcal\": 320, \"nut\": {\"c\": 12, \"p\": 28, \"f\": 18}}, {\"name\": \"현미밥\", \"qty\": 0.5, \"kcal\": 250, \"nut\": {\"c\": 53, \"p\": 5, \"f\": 2}}, {\"name\": \"엄마표 집밥 반찬 여러 가지\", \"qty\": 1, \"kcal\": null}]}, \"2026-12-23:breakfast\": {\"foods\": [{\"name\": \"그릭요거트\", \"qty\": 1, \"kcal\": 130, \"nut\": {\"c\": 8, \"p\": 14, \"f\": 5}}, {\"name\": \"바나나\", \"qty\": 1, \"kcal\": 90, \"nut\": {\"c\": 23, \"p\": 1, \"f\": 0}}], \"feel\": \"good\"}, \"2026-12-23:lunch\": {\"foods\": [{\"name\": \"굴국밥\", \"qty\": 1, \"kcal\": 683, \"nut\": {\"c\": 88.4, \"p\": 42.4, \"f\": 17.8}}, {\"name\": \"배추김치\", \"qty\": 1, \"kcal\": 19, \"nut\": {\"c\": 3, \"p\": 1, \"f\": 0}}]}, \"2026-12-23:dinner\": {\"foods\": [{\"name\": \"고등어 무조림\", \"qty\": 1, \"kcal\": 320, \"nut\": {\"c\": 12, \"p\": 28, \"f\": 18}}, {\"name\": \"현미밥\", \"qty\": 0.5, \"kcal\": 250, \"nut\": {\"c\": 53, \"p\": 5, \"f\": 2}}, {\"name\": \"엄마표 집밥 반찬 여러 가지\", \"qty\": 1, \"kcal\": null}]}, \"2026-12-24:breakfast\": {\"foods\": [{\"name\": \"그릭요거트\", \"qty\": 1, \"kcal\": 130, \"nut\": {\"c\": 8, \"p\": 14, \"f\": 5}}, {\"name\": \"바나나\", \"qty\": 1, \"kcal\": 90, \"nut\": {\"c\": 23, \"p\": 1, \"f\": 0}}], \"feel\": \"good\"}, \"2026-12-24:am\": {\"skip\": true, \"foods\": []}}",
+    "mealmap:favs": "[\"배추김치\",\"김치찌개\"]",
+    "mealmap:searches": "[\"국밥\",\"아메리카노\",\"두부조림\"]",
+    "mealmap:goal": "1800",
+    "mealmap:foods": "[{\"name\": \"엄마표 된장국\", \"unit\": \"한 그릇 300g\", \"kcal\": 120, \"nut\": {\"c\": 9, \"p\": 8, \"f\": 4}}]",
+    "mealmap:sets": "[{\"name\": \"평일 아침\", \"foods\": [{\"name\": \"그릭요거트\", \"qty\": 1, \"kcal\": 130, \"nut\": {\"c\": 8, \"p\": 14, \"f\": 5}}, {\"name\": \"바나나\", \"qty\": 1, \"kcal\": 90, \"nut\": {\"c\": 23, \"p\": 1, \"f\": 0}}]}]"
   }
 }

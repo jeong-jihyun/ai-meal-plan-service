@@ -4,9 +4,9 @@ import { parseProfile } from "./profile";
 import type { Profile } from "./profile";
 import type { Picks } from "./plan";
 import { addDays } from "./date";
-import { parseMyKcal } from "./foods";
+import { parseKcal, parseMyKcal } from "./foods";
 import type { MyKcal } from "./foods";
-import { fromMenu, parseLog } from "./log";
+import { fromMenu, parseLog, parseMyFoods, parseNames, parseSets } from "./log";
 import { menuById } from "./menus";
 import type { Entry, Log } from "./log";
 import { parseShop } from "./shopping";
@@ -35,6 +35,20 @@ export function useFlag(key: string): [boolean, (v: boolean) => void] {
   const raw = useSyncExternalStore(subscribe, () => read(key), () => null);
   return [raw === "1", useCallback((v: boolean) => write(key, v ? "1" : "0"), [key])];
 }
+
+const useParsed = <T,>(key: string, parse: (raw: string | null) => T): [T, (v: T) => void] => {
+  const raw = useSyncExternalStore(subscribe, () => read(key), () => null);
+  return [useMemo(() => parse(raw), [raw, parse]), useCallback((v: T) => write(key, JSON.stringify(v)), [key])];
+};
+/** 내 음식 · 내 식사 · 즐겨찾기(음식 이름) · 최근 검색 */
+export const useMyFoods = () => useParsed("foods", parseMyFoods);
+export const useSets = () => useParsed("sets", parseSets);
+export const useFavs = () => useParsed("favs", parseNames);
+export const useSearches = () => useParsed("searches", parseNames);
+/** 하루 목표 칼로리. 직접 적은 사람만 쓰고, 앱이 계산하지 않는다. */
+export const MIN_GOAL = 1200;
+const parseGoal = (raw: string | null) => { const v = parseKcal(Number(raw ?? NaN)); return v !== null && v >= MIN_GOAL ? v : null; };
+export const useGoal = () => useParsed<number | null>("goal", parseGoal);
 
 /** 칼로리를 보여도 되는지. 마이의 스위치나 "숫자를 숨겨요" 설정이면 어디에도 보이지 않는다. */
 export const useKcal = (p: Profile) => !useFlag("hideKcal")[0] && !p.quiet;

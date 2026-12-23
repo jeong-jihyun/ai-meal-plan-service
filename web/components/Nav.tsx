@@ -19,7 +19,7 @@ export function Nav() {
       <ul>
         {TABS.map((t) => (
           <li key={t.href}>
-            <Link href={t.href} aria-current={path === t.href ? "page" : undefined}>
+            <Link href={t.href} aria-current={path === t.href || (t.href !== "/" && path.startsWith(t.href + "/")) ? "page" : undefined}>
               <span><Icon name={t.icon} /></span>{t.name}
             </Link>
           </li>

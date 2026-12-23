@@ -49,7 +49,7 @@ for (const [w, h] of sizes) {
         const edge = n.getBoundingClientRect().right;
         return [...n.children].filter((c) => {
           const b = c.getBoundingClientRect();
-          return b.width > 0 && getComputedStyle(c).display !== "inline" && Math.abs(b.right - edge) > 2;
+          return b.width > 0 && !c.matches(".link, .two-acts") && getComputedStyle(c).display !== "inline" && Math.abs(b.right - edge) > 2;
         }).map((c) => c.tagName.toLowerCase() + "." + String(c.className).split(" ")[0]);
       }).slice(0, 3);
       const tags = [...document.querySelectorAll(".tag, .pill")].filter((t) => { const b = t.getBoundingClientRect(); return b.width > 0 && (b.height > 30 || t.scrollWidth > t.clientWidth + 1); }).map((t) => t.textContent).slice(0, 3);

@@ -22,6 +22,19 @@ const ALIAS: Record<string, AllergenId> = {
   고등어: "mackerel", 돼지고기: "pork", 소고기: "beef", 쇠고기: "beef", 닭: "chicken", 닭고기: "chicken",
   복숭아: "peach", 토마토: "tomato", 아황산: "sulfite", 아황산류: "sulfite",
 };
+/** 음식 이름만 보고 떠올릴 수 있는 성분. 없는 말은 알 수 없다는 뜻이지 안전하다는 뜻이 아니다. */
+const DISH_HINT: Partial<Record<AllergenId, string[]>> = {
+  egg: ["오므라이스", "카스텔라", "마요"], milk: ["치즈", "요거트", "피자", "라떼", "버터", "크림"], soy: ["두부", "된장", "청국장", "두유", "유부", "간장", "쌈장", "마파"],
+  wheat: ["빵", "국수", "라면", "우동", "짬뽕", "자장", "짜장", "만두", "파스타", "스파게티", "피자", "버거", "튀김", "전골", "떡볶이", "샌드위치", "고로케", "토스트", "김말이", "어묵", "도넛", "꽈배기", "부침", "탕수육", "깐풍", "치킨"],
+  buckwheat: ["막국수", "냉면"], shrimp: ["해물"], squid: ["해물"], crab: ["게살"], shellfish: ["해물", "바지락"],
+  pork: ["삼겹살", "족발", "순대", "탕수육", "제육", "돈가스", "돈까스", "보쌈", "수육", "햄", "만두", "감자탕", "뼈다귀", "페퍼로니"], beef: ["불고기", "갈비", "곰탕", "육회", "설렁탕", "소머리", "육개장", "선지", "도가니", "버거"],
+  chicken: ["치킨", "삼계탕"],
+};
+/** 음식 이름에서 짐작되는 알레르기 성분 */
+export function namedAllergens(name: string): AllergenId[] {
+  const n = name.replaceAll(" ", "");
+  return ALLERGENS.map((a) => a.id).filter((id) => DISH_HINT[id]?.some((w) => n.includes(w)) || Object.entries(ALIAS).some(([w, a]) => a === id && n.includes(w)));
+}
 export const toAllergen = (word: string): AllergenId | undefined => ALIAS[word.replaceAll(" ", "")];
 
 /**

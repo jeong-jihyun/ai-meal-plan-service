@@ -20,7 +20,7 @@ export function Guides({ p }: { p: Profile }) {
   if (p.quiet) return null;
   const list = [...CARES].sort((a, b) => Number(p.care.includes(b.id)) - Number(p.care.includes(a.id)));
   return (
-    <section className="guides" aria-label="식사 관리 길잡이">
+    <section className="guides card" aria-label="식사 관리 길잡이">
       <h2>식사 관리 길잡이</h2>
       <ul>{list.map((c) => (
         <li key={c.id}><Link href={`/guide/${c.id}`}>{c.name}<Icon name="right" size={18} /></Link></li>

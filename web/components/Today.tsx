@@ -8,7 +8,7 @@ import { dayPlan, groupsOf, weekPlan } from "@/lib/plan";
 import type { Menu, Slot } from "@/lib/menus";
 import type { Profile } from "@/lib/profile";
 import { about, menuKcal } from "@/lib/foods";
-import { asPlanned, fromMenu } from "@/lib/log";
+import { asPlanned, entryText, fromMenu } from "@/lib/log";
 import type { Entry } from "@/lib/log";
 import { useKcal, useLog, useMyKcal, usePicks } from "@/lib/store";
 import { CareNote, Guides } from "./Care";
@@ -20,7 +20,7 @@ const slotName = (id: Slot) => SLOTS.find((s) => s.id === id)!.name;
 type Props = { today: string; now: Slot; start: string };
 
 /** 화면의 메뉴와 다른 걸 먹었으면 그 이름을 앞에 붙인다(음식을 더하거나 뺀 경우, 나중에 피할 재료를 바꾼 경우). */
-const ate = (e: Entry, shown?: string) => (e.foods.length && (e.menu !== shown || !asPlanned(e)) ? `${e.foods.map((f) => f.name).join(", ")} ` : "");
+const ate = (e: Entry, shown?: string) => (e.skip ? "건너뛰었어요" : `${e.foods.length && (e.menu !== shown || !asPlanned(e)) ? `${entryText(e)} ` : ""}먹었어요`);
 
 export function Today(props: Props) {
   return <Gate>{(p, demo) => <Body {...props} profile={p} demo={demo} />}</Gate>;
@@ -39,7 +39,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
   // 펼쳐 둘 끼니 하나: 누른 것, 아니면 지금 끼니, 아니면 첫 끼니
   const open = picked ?? (isToday && profile.slots.includes(now) ? now : profile.slots[0]);
   const go = (d: string) => { setDay(d); setPicked(null); };
-  const ateOn = (date: string) => profile.slots.filter((s) => eaten.has(`${date}:${s}`)).length;
+  const ateOn = (date: string) => profile.slots.filter((s) => log[`${date}:${s}`] && !log[`${date}:${s}`].skip).length;
 
   return (
     <div className="home">
@@ -74,7 +74,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
         <section className="meals" aria-label="끼니 목록">
           {plan.meals.map((meal) => {
             const key = `${day}:${meal.slot}`, done = eaten.has(key), current = isToday && meal.slot === now, isOpen = meal.slot === open;
-            const slot = <p className="slot">{slotName(meal.slot)}{current && " · 지금"}{done && ` · ${ate(log[key], meal.menu?.id)}먹었어요`}</p>;
+            const slot = <p className="slot">{slotName(meal.slot)}{current && " · 지금"}{done && ` · ${ate(log[key], meal.menu?.id)}`}</p>;
             const cls = "meal" + (current ? " current" : "") + (done ? " done" : "");
             if (!meal.menu) return (
               <article key={meal.slot} className={cls + " empty"}>{slot}
@@ -98,8 +98,8 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
                   {check && <p className="check-note"><b>성분 확인 필요</b> 포장지에서 살펴보세요: {verdict.why.join(", ")}</p>}
                   <div className="acts">
                     {demo ? null : day <= today
-                      ? done && (log[key].feel || (log[key].foods.length > 0 && !asPlanned(log[key])))
-                        ? <Link className="eat" href={`/log?date=${day}`} aria-label={`${slotName(meal.slot)} 기록 보기`}><Icon name="check" size={18} />먹었어요</Link>
+                      ? done && (log[key].skip || log[key].feel || (log[key].foods.length > 0 && !asPlanned(log[key])))
+                        ? <Link className="eat" href={`/log/meal?date=${day}&slot=${meal.slot}`} aria-label={`${slotName(meal.slot)} 기록 보기`}><Icon name="check" size={18} />{log[key].skip ? "건너뜀" : "먹었어요"}</Link>
                         : <button className="eat" aria-pressed={done} onClick={() => { setPicked(meal.slot); setLog(key, done ? null : fromMenu(menu, mine)); }} aria-label={`${slotName(meal.slot)} 먹었어요`}>{done && <Icon name="check" size={18} />}먹었어요</button>
                       : <span className="later">예정</span>}
                     <Link href={`/menu/${menu.id}`}>만드는 법</Link>
@@ -110,8 +110,8 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
             );
           })}
         </section>
-        {showKcal && sum > 0 && <p className="groups sum">이날 식단 합계 약 {about(sum)}kcal</p>}
-        <p className="groups">{lack.length ? `비어 있는 식품군: ${lack.join(", ")}` : "다섯 가지 식품군이 모두 들어 있어요."}</p>
+        <div className="card day-foot">{showKcal && sum > 0 && <p className="groups sum">이날 식단 합계 약 {about(sum)}kcal</p>}
+        <p className="groups">{lack.length ? `비어 있는 식품군: ${lack.join(", ")}` : "다섯 가지 식품군이 모두 들어 있어요."}</p></div>
       </div>
       <aside><NewsBox p={profile} /><Guides p={profile} /></aside>
     </div>
