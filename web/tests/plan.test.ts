@@ -1,13 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dayPlan, weekPlan, currentSlot, groupsOf, review } from "../lib/plan.ts";
+import { dayPlan, weekPlan, currentSlot, groupsOf, review, choices } from "../lib/plan.ts";
 import { addDays, todayKst, weekStart, weekdayIndex, label } from "../lib/date.ts";
 import { MENUS } from "../lib/menus.ts";
 import { ALLERGENS, INGREDIENTS, toAllergen } from "../lib/allergens.ts";
 import { EMPTY, judge, parseProfile } from "../lib/profile.ts";
 import type { Profile } from "../lib/profile.ts";
 
-const me = (x: Partial<Profile> = {}): Profile => ({ ...EMPTY, autoPlan: true, ...x });
+const me = (x: Partial<Profile> = {}): Profile => ({ ...EMPTY, mode: "auto", ...x });
 const menu = (id: string) => MENUS.find((m) => m.id === id)!;
 
 test("한국 시간 기준 날짜: UTC 15시는 다음 날", () => {
@@ -69,8 +69,8 @@ test("같은 메뉴는 한 주에 2번까지, 부족하면 빈 끼니", () => {
     }
   assert.ok(weekPlan("2026-12-21", me({ allergens: ["soy"] })).some((d) => d.meals.some((x) => !x.menu)));
 });
-test("건강 확인에서 멈추면 식단을 만들지 않는다", () => {
-  assert.deepEqual(dayPlan("2026-12-23", { ...EMPTY, autoPlan: false }).meals, []);
+test("상담 안내 방식이면 식단을 만들지 않는다", () => {
+  assert.deepEqual(dayPlan("2026-12-23", { ...EMPTY, mode: "stop" }).meals, []);
 });
 test("저장값이 깨지면 설정부터 다시 받는다", () => {
   assert.equal(parseProfile("{"), null);
@@ -83,4 +83,16 @@ test("지금 끼니, 식품군, 메뉴 검토 수", () => {
   assert.deepEqual([7, 12, 16, 20].map(currentSlot), ["breakfast", "lunch", "snack", "dinner"]);
   assert.ok(groupsOf(dayPlan("2026-12-23", me())).length >= 3);
   assert.equal(review(me()).total, MENUS.length);
+});
+test("직접 고르기: 고른 것만 보이고, 알레르기를 바꾸면 맞지 않는 메뉴는 빠진다", () => {
+  const p = me({ mode: "pick" }), picks = { "2026-12-23:lunch": "l3", "2026-12-23:dinner": "l3" };
+  const meals = dayPlan("2026-12-23", p, picks).meals;
+  assert.deepEqual(meals.map((m) => m.menu?.id), [undefined, "l3", undefined, undefined]); // 다른 끼니의 메뉴 번호는 무시
+  assert.equal(dayPlan("2026-12-23", { ...p, allergens: ["chicken"] }, picks).meals[1].menu, null);
+  assert.ok(choices("lunch", { ...p, allergens: ["chicken"] }).every((c) => !c.menu.ingredients.includes("닭가슴살")));
+});
+test("예전 저장값: 자동 식단은 이어 쓰고, 멈춤은 다시 묻는다", () => {
+  const old = { ...me(), v: 1, mode: undefined };
+  assert.equal(parseProfile(JSON.stringify({ ...old, autoPlan: true }))?.mode, "auto");
+  assert.equal(parseProfile(JSON.stringify({ ...old, autoPlan: false })), null);
 });

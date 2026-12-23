@@ -6,6 +6,7 @@
     "/shop",
     "/log",
     "/my",
+    "/pick?date=2026-12-23&slot=lunch",
     "/setup?step=1",
     "/setup?step=2",
     "/setup?step=3",
@@ -31,6 +32,6 @@
   ],
   "outDir": "layout-check",
   "localStorage": {
-    "mealmap:profile": "{\"v\": 1, \"autoPlan\": true, \"allergens\": [\"shrimp\", \"egg\", \"walnut\"], \"otherAllergies\": [\"키위\"], \"dislikes\": [\"오이\"], \"slots\": [\"breakfast\", \"lunch\", \"dinner\", \"snack\"], \"people\": 2, \"maxMinutes\": 0, \"budget\": 100000}"
+    "mealmap:profile": "{\"v\": 2, \"mode\": \"auto\", \"allergens\": [\"shrimp\", \"egg\", \"walnut\"], \"otherAllergies\": [\"키위\"], \"dislikes\": [\"오이\"], \"slots\": [\"breakfast\", \"lunch\", \"dinner\", \"snack\"], \"people\": 2, \"maxMinutes\": 0, \"budget\": 100000}"
   }
 }

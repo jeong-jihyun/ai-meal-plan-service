@@ -4,21 +4,24 @@ import { SLOTS, wrapName } from "@/lib/menus";
 import { WEEKDAYS, addDays, shortLabel, weekStart, weekdayIndex } from "@/lib/date";
 import { weekPlan } from "@/lib/plan";
 import type { Profile } from "@/lib/profile";
-import { useFlag } from "@/lib/store";
-import { Blocked } from "./Blocked";
-import { Gate } from "./Gate";
+import Link from "next/link";
+import { useFlag, usePicks } from "@/lib/store";
+import { Blocked, PickNote } from "./Blocked";
+import { DemoBar, Gate } from "./Gate";
 import { Icon } from "./icons";
 import { Plate } from "./Plate";
 
 export function Week({ today }: { today: string }) {
-  return <Gate>{(p) => (p.autoPlan ? <Body today={today} profile={p} /> : <Blocked title="주간 식단" />)}</Gate>;
+  return <Gate>{(p, demo) => (p.mode !== "stop" ? <Body today={today} profile={p} demo={demo} /> : <Blocked title="주간 식단" />)}</Gate>;
 }
 
-function Body({ today, profile }: { today: string; profile: Profile }) {
+function Body({ today, profile, demo }: { today: string; profile: Profile; demo: boolean }) {
+  const [picks] = usePicks();
+  const picking = profile.mode === "pick";
   const [next, setNext] = useState(false);
   const [hideKcal] = useFlag("hideKcal");
   const start = addDays(weekStart(today), next ? 7 : 0);
-  const days = weekPlan(start, profile);
+  const days = weekPlan(start, profile, picks);
   return (
     <>
       <header className="page-head">
@@ -31,6 +34,7 @@ function Body({ today, profile }: { today: string; profile: Profile }) {
           <button aria-pressed={next} onClick={() => setNext(true)}>다음 주</button>
         </div>
       </header>
+      {(demo || picking) && <div className="top-note">{demo ? <DemoBar /> : <PickNote />}</div>}
       {!next && weekdayIndex(today) > 0 && <a className="jump" href="#today">오늘 식단으로 이동</a>}
       <div className="week" style={{ "--n": profile.slots.length } as React.CSSProperties}>
         {days.map((d, i) => (
@@ -39,7 +43,7 @@ function Body({ today, profile }: { today: string; profile: Profile }) {
             <ul>
               {d.meals.map((meal) => {
                 const { menu } = meal, name = SLOTS.find((s) => s.id === meal.slot)!.name;
-                if (!menu) return <li key={meal.slot} className="none"><div><span className="slot">{name}</span><b>맞는 메뉴 부족</b></div></li>;
+                if (!menu) return <li key={meal.slot} className="none"><div><span className="slot">{name}</span>{picking ? <Link className="link" href={`/pick?date=${d.date}&slot=${meal.slot}&from=week`}>고르기</Link> : <b>맞는 메뉴 부족</b>}</div></li>;
                 return (
                   <li key={meal.slot}>
                     <Plate groups={menu.groups} size={32} />
@@ -56,7 +60,7 @@ function Body({ today, profile }: { today: string; profile: Profile }) {
           </section>
         ))}
       </div>
-      <p className="note"><Icon name="check" size={18} />같은 메뉴는 한 주에 2번까지만 넣어요. 성분 확인이 필요한 까닭은 오늘 화면의 카드에 나와요.</p>
+      {!picking && <p className="note"><Icon name="check" size={18} />같은 메뉴는 한 주에 2번까지만 넣어요. 성분 확인이 필요한 까닭은 오늘 화면의 카드에 나와요.</p>}
     </>
   );
 }

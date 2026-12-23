@@ -160,6 +160,21 @@ fieldset { border: 0; margin: 26px 0 0; padding: 0; min-width: 0; } legend, .wor
 .setup .panel { margin-top: 20px; }
 .setup-foot { position: sticky; bottom: 0; display: flex; gap: 8px; margin-top: 24px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); } .setup-foot .btn { flex: 1 0 auto; padding: 0 14px; white-space: nowrap; } .setup-foot .btn.main { flex: 2; }
 
+/* 예시 안내, 직접 고르기 */
+.top-note { margin-bottom: 16px; }
+.demo { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border-radius: var(--r-card); background: var(--soft); margin-bottom: 12px; } .top-note .demo { margin: 0; }
+.demo p { font-size: 14px; } .demo b { display: block; font-size: 16px; } .demo .btn { flex: none; display: inline-flex; align-items: center; min-height: 48px; padding: 0 16px; font-size: 15px; }
+.setup-right { display: inline-flex; align-items: center; gap: 14px; }
+.meal.empty.current { border-style: solid; background: #fff; }
+.pick-btn { display: flex; align-items: center; justify-content: center; margin-top: 10px; min-height: 48px; color: var(--primary); }
+.icon-btn { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: #fff; }
+.pick-head { justify-content: flex-start; }
+.picks { display: grid; gap: 10px; margin-top: 12px; }
+.picks button { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; text-align: left; border: 1px solid var(--line); border-radius: var(--r-card); background: #fff; }
+.picks button[aria-pressed=true] { border-color: var(--primary); box-shadow: inset 0 0 0 1px var(--primary); } .picks button > svg:last-child:not(.plate) { flex: none; color: var(--primary); }
+.pick-text { flex: 1; min-width: 0; display: grid; gap: 2px; } .pick-text b { font-size: 17px; line-height: 1.4; } .tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; }
+.tag.good { background: var(--soft); color: var(--dark); }
+
 /* 펼친 폴더블·태블릿 */
 @media (min-width: 768px) {
   :root { --nav-side: 92px; --nav-bottom: 0px; }
@@ -179,8 +194,8 @@ fieldset { border: 0; margin: 26px 0 0; padding: 0; min-width: 0; } legend, .wor
   .nav { padding: 28px 16px; } .nav-logo { justify-content: flex-start; padding-left: 10px; margin-bottom: 28px; }
   .nav-logo .logo { font-size: 22px; gap: 10px; } .nav-logo .logo svg { width: 34px; height: 34px; }
   .nav li a { flex-direction: row; justify-content: flex-start; gap: 12px; height: 52px; padding: 0 14px; font-size: 16px; }
-  .today { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px; grid-template-areas: "head head" "meals days" "meals groups"; grid-template-rows: auto auto 1fr; align-items: start; }
-  .today .page-head { grid-area: head; } .days { grid-area: days; gap: 5px; } .meals { grid-area: meals; margin-top: 0; } .groups { grid-area: groups; }
+  .today { display: grid; grid-template-columns: minmax(0, 1fr) 340px; column-gap: 24px; grid-template-areas: "head head" "note note" "meals days" "meals groups"; grid-template-rows: auto auto auto 1fr; align-items: start; }
+  .today .page-head { grid-area: head; } .today .top-note { grid-area: note; } .days { grid-area: days; gap: 5px; } .meals { grid-area: meals; margin-top: 0; } .groups { grid-area: groups; }
   .groups ul { grid-template-columns: 1fr; }
   .week { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
   .day { display: grid; grid-template-rows: subgrid; grid-row: span calc(var(--n, 4) + 1); row-gap: 0; padding: 14px 12px 6px; }

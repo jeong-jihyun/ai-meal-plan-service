@@ -4,9 +4,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ALLERGENS, toAllergen } from "@/lib/allergens";
 import { SLOTS } from "@/lib/menus";
 import { EMPTY } from "@/lib/profile";
-import type { Profile } from "@/lib/profile";
+import type { Mode, Profile } from "@/lib/profile";
 import { saveProfile, useProfile } from "@/lib/store";
-import { BlockedText } from "./Blocked";
+import { BlockedText, PickNote } from "./Blocked";
 import { Icon, Logo } from "./icons";
 import { Review } from "./Review";
 import { WordInput } from "./WordInput";
@@ -17,6 +17,7 @@ const HEALTH = [
   "임신 중이거나 수유 중이에요",
   "식사 문제로 치료나 상담을 받고 있어요",
 ];
+const STOP = [2, 3]; // 임신·수유, 식사 문제: 메뉴도 고르게 하지 않고 상담을 먼저 안내
 const DISLIKES = ["오이", "버섯", "당근", "브로콜리", "시금치", "콩나물", "연어", "고등어", "오징어", "김치"];
 const toggle = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 
@@ -33,9 +34,9 @@ function Steps({ saved }: { saved: Profile | null }) {
   const [adult, setAdult] = useState<boolean | null>(null);
   const [health, setHealth] = useState<number[]>([]);
   const [noHealth, setNoHealth] = useState(false);
-  const [noAllergy, setNoAllergy] = useState(!!saved?.autoPlan && !saved.allergens.length && !saved.otherAllergies.length);
+  const [noAllergy, setNoAllergy] = useState(!!saved && saved.mode !== "stop" && !saved.allergens.length && !saved.otherAllergies.length);
   const [healthDone, setHealthDone] = useState(saved !== null);
-  const [allergyDone, setAllergyDone] = useState(saved !== null);
+  const [allergyDone, setAllergyDone] = useState(!!saved && saved.mode !== "stop");
   const [other, setOther] = useState(""), [dislike, setDislike] = useState("");
   const [error, setError] = useState("");
   const top = useRef<HTMLHeadingElement>(null);
@@ -43,7 +44,7 @@ function Steps({ saved }: { saved: Profile | null }) {
   // 앞 단계를 답하지 않고 뒤 단계 주소로 바로 오면 답하지 않은 단계부터 보여 준다.
   const want = Math.min(4, Math.max(1, Number(params.get("step")) || 1));
   const step = !healthDone ? 1 : !allergyDone ? Math.min(want, 2) : want;
-  const blocked = params.get("blocked") === "1" && healthDone && !p.autoPlan;
+  const blocked = params.get("blocked") === "1" && healthDone && p.mode !== "auto";
 
   useEffect(() => { setError(""); window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [step, blocked]);
 
@@ -58,18 +59,22 @@ function Steps({ saved }: { saved: Profile | null }) {
     else set({ otherAllergies: [...new Set([...p.otherAllergies, w])] });
   };
 
+  // 전에 상담 안내만 받아 알레르기를 답하지 않은 사람은 알레르기부터 이어서 받는다.
+  function afterHealth(now: Profile) {
+    if (edit && allergyDone) return done(now);
+    go(2);
+  }
+
   function next() {
     if (step === 1) {
       if (adult === null) return setError("만 18세 이상인지 골라 주세요");
       if (adult && !health.length && !noHealth) return setError("해당하는 것을 고르거나 '해당하는 것이 없어요'를 눌러 주세요");
-      const ok = adult && health.length === 0;
-      const now = { ...p, autoPlan: ok };
+      const mode: Mode = !adult || health.some((h) => STOP.includes(h)) ? "stop" : health.length ? "pick" : "auto";
+      const now = { ...p, mode };
       setP(now); setHealthDone(true);
-      if (!ok) { saveProfile(now); return router.push("/setup?step=1&blocked=1"); }
-      // 전에 멈춤 상태로 알레르기를 답하지 않은 사람은 알레르기부터 이어서 받는다.
-      if (edit && saved.autoPlan) return done(now);
-      setAllergyDone(false);
-      return go(2);
+      if (mode === "stop") saveProfile(now);
+      if (mode !== "auto") return router.push(`/setup?step=1&blocked=1${edit ? "&edit=1" : ""}`);
+      return afterHealth(now);
     }
     if (step === 2) {
       if (other.trim()) return setError("적던 재료가 있어요. '넣기'를 누르거나 지워 주세요");
@@ -90,11 +95,16 @@ function Steps({ saved }: { saved: Profile | null }) {
   if (blocked) return (
     <div className="setup narrow">
       <div className="setup-top"><Logo /></div>
-      <h1 ref={top} tabIndex={-1}>자동 식단은 만들지 않을게요</h1>
-      <section className="panel blocked"><BlockedText /></section>
+      <h1 ref={top} tabIndex={-1}>{p.mode === "pick" ? "메뉴를 직접 골라 담게 도와드릴게요" : "자동 식단은 만들지 않을게요"}</h1>
+      <section className="panel blocked">
+        <BlockedText />
+        {p.mode === "pick" && <p>대신 알레르기와 취향에 맞는 메뉴를 보여 드려요. 여러 식품군이 든 메뉴부터 보고 끼니마다 직접 고르면 돼요.</p>}
+      </section>
       <div className="setup-foot">
-        <button className="btn" onClick={() => router.push("/setup?step=1")}>답 고치기</button>
-        <button className="btn main" onClick={() => router.replace("/")}>확인했어요</button>
+        <button className="btn" onClick={() => router.push(`/setup?step=1${edit ? "&edit=1" : ""}`)}>답 고치기</button>
+        {p.mode === "pick"
+          ? <button className="btn main" onClick={() => afterHealth(p)}>계속하기</button>
+          : <button className="btn main" onClick={() => router.replace("/")}>확인했어요</button>}
       </div>
     </div>
   );
@@ -104,7 +114,7 @@ function Steps({ saved }: { saved: Profile | null }) {
     <div className="setup narrow">
       <div className="setup-top">
         <Logo />
-        {edit ? <button className="link" onClick={() => router.replace("/my")}>취소</button> : <span className="count">{step} / 4</span>}
+        {edit ? <button className="link" onClick={() => router.replace("/my")}>취소</button> : <span className="setup-right">{!saved && <button className="link" onClick={() => router.replace("/")}>나중에</button>}<span className="count">{step} / 4</span></span>}
       </div>
       {!edit && <div className="bar" aria-hidden="true">{[1, 2, 3, 4].map((n) => <i key={n} className={n <= step ? "on" : ""} />)}</div>}
       <h1 ref={top} tabIndex={-1}>{titles[step - 1]}</h1>
@@ -129,7 +139,7 @@ function Steps({ saved }: { saved: Profile | null }) {
               onChange={(e) => { setNoHealth(e.target.checked); if (e.target.checked) setHealth([]); setError(""); }} />해당하는 것이 없어요</label>
           </div>
         </fieldset>
-        <p className="hint">무엇을 골랐는지는 저장하지 않아요. 자동 식단을 만들어도 되는지만 이 기기에 남겨요.</p>
+        <p className="hint">무엇을 골랐는지는 저장하지 않아요. 어떤 방식으로 도울지만 이 기기에 남겨요.</p>
       </>}
 
       {step === 2 && <>
@@ -187,7 +197,8 @@ function Steps({ saved }: { saved: Profile | null }) {
       </>}
 
       {step === 4 && <>
-        <p className="lead">고른 내용으로 이번 주 식단을 만들었어요.</p>
+        <p className="lead">{p.mode === "pick" ? "이제 끼니마다 메뉴를 골라 담아 보세요." : "고른 내용으로 이번 주 식단을 만들었어요."}</p>
+        {p.mode === "pick" && <PickNote />}
         <section className="panel"><Review profile={p} /></section>
       </>}
 
@@ -197,7 +208,7 @@ function Steps({ saved }: { saved: Profile | null }) {
         {!edit && step === 3 && <button className="btn" onClick={() => {
           setDislike(""); setP((o) => ({ ...o, dislikes: [], slots: EMPTY.slots, people: 1, maxMinutes: 0, budget: 0 })); go(4);
         }}>건너뛰기</button>}
-        <button className="btn main" onClick={next}>{edit ? "저장" : step === 4 ? "식단 보기" : "다음"}</button>
+        <button className="btn main" onClick={next}>{edit ? "저장" : step === 4 ? (p.mode === "pick" ? "메뉴 고르러 가기" : "식단 보기") : "다음"}</button>
       </div>
     </div>
   );

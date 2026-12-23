@@ -5,7 +5,7 @@ export function BlockedText() {
   return (
     <>
       <p className="alert"><Icon name="alert" />지금은 의사·영양사와 먼저 상의하는 게 좋아요</p>
-      <p>답해 주신 내용에 해당하면 필요한 식사가 사람마다 달라서, 끼니맵이 식단을 자동으로 만들지 않아요.</p>
+      <p>필요한 식사가 사람마다 달라서, 끼니맵이 식단을 자동으로 만들지 않아요.</p>
       <ul className="bullets">
         <li>다니는 병원이나 보건소에서 식사 상담을 받을 수 있는지 물어보세요.</li>
         <li>약을 먹고 있다면 함께 먹으면 안 되는 음식을 약사에게 확인하세요.</li>
@@ -24,5 +24,13 @@ export function Blocked({ title }: { title: string }) {
         <Link className="btn wide" href="/setup?step=1&edit=1">건강 확인 다시 답하기</Link>
       </section>
     </div>
+  );
+}
+
+/** 직접 고르기 방식일 때 화면 위에 늘 보이는 짧은 안내 */
+export function PickNote() {
+  return (
+    <p className="check-note"><Icon name="alert" size={18} />
+      <span>메뉴는 병이나 약에 맞춘 추천이 아니에요. 피해야 할 음식은 의사·약사에게 확인하고 골라 주세요.</span></p>
   );
 }

@@ -2,6 +2,7 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { parseProfile } from "./profile";
 import type { Profile } from "./profile";
+import type { Picks } from "./plan";
 
 // 이 기기에만 저장한다. 저장이 막힌 브라우저에서도 화면은 그대로 동작한다.
 const memory = new Map<string, string>();
@@ -55,4 +56,14 @@ export function clearAll() {
     for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX)) localStorage.removeItem(k);
   } catch { /* 저장이 막힌 브라우저: 지울 것이 없다 */ }
   listeners.forEach((l) => l());
+}
+
+const parsePicks = (raw: string | null): Picks => {
+  try { const v = JSON.parse(raw ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; }
+};
+/** 직접 고른 메뉴 */
+export function usePicks(): [Picks, (key: string, menuId: string) => void] {
+  const raw = useSyncExternalStore(subscribe, () => read("picks"), () => null);
+  const pick = useCallback((key: string, id: string) => write("picks", JSON.stringify({ ...parsePicks(read("picks")), [key]: id })), []);
+  return [useMemo(() => parsePicks(raw), [raw]), pick];
 }

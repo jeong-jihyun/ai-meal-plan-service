@@ -6,23 +6,28 @@ import { WEEKDAYS, label, weekdayIndex } from "@/lib/date";
 import { dayPlan, groupsOf, weekPlan } from "@/lib/plan";
 import type { Slot } from "@/lib/menus";
 import type { Profile } from "@/lib/profile";
-import { useEaten, useFlag } from "@/lib/store";
-import { Blocked } from "./Blocked";
-import { Gate } from "./Gate";
+import { useEaten, useFlag, usePicks } from "@/lib/store";
+import { Blocked, PickNote } from "./Blocked";
+import { DemoBar, Gate } from "./Gate";
 import { Icon } from "./icons";
 import { Plate } from "./Plate";
 
 const slotName = (id: Slot) => SLOTS.find((s) => s.id === id)!.name;
 
-export function Today(props: { today: string; now: Slot }) {
-  return <Gate>{(p) => (p.autoPlan ? <Body {...props} profile={p} /> : <Blocked title="오늘의 끼니" />)}</Gate>;
+type Props = { today: string; now: Slot; start: string };
+
+export function Today(props: Props) {
+  return <Gate>{(p, demo) => (p.mode !== "stop" ? <Body {...props} profile={p} demo={demo} /> : <Blocked title="오늘의 끼니" />)}</Gate>;
 }
 
-function Body({ today, now, profile }: { today: string; now: Slot; profile: Profile }) {
-  const [day, setDay] = useState(today);
+function Body({ today, now, start, profile, demo }: Props & { profile: Profile; demo: boolean }) {
+  const [day, setDay] = useState(start);
+  const [picks] = usePicks();
+  const picking = profile.mode === "pick";
+  const pickHref = (slot: Slot) => `/pick?date=${day}&slot=${slot}`;
   const [eaten, toggle] = useEaten();
   const [hideKcal] = useFlag("hideKcal");
-  const plan = dayPlan(day, profile);
+  const plan = dayPlan(day, profile, picks);
   const have = groupsOf(plan);
   const isToday = day === today;
   const ateOn = (date: string) => profile.slots.filter((s) => eaten.has(`${date}:${s}`)).length;
@@ -32,10 +37,12 @@ function Body({ today, now, profile }: { today: string; now: Slot; profile: Prof
       <header className="page-head">
         <div>
           <h1>{isToday ? "오늘의 끼니" : `${WEEKDAYS[weekdayIndex(day)]}요일의 끼니`}</h1>
-          <p>{label(day)}{day <= today && ` · ${profile.slots.length}끼 중 ${ateOn(day)}끼 먹었어요`}</p>
+          <p>{label(day)}{!demo && day <= today && ` · ${profile.slots.length}끼 중 ${ateOn(day)}끼 먹었어요`}</p>
         </div>
         {!isToday && <button className="btn small" onClick={() => setDay(today)}>오늘로</button>}
       </header>
+
+      {(demo || picking) && <div className="top-note">{demo ? <DemoBar /> : <PickNote />}</div>}
 
       <section className="days" aria-label="이번 주 날짜 고르기">
         {weekPlan(today, profile).map((d, i) => {
@@ -54,6 +61,13 @@ function Body({ today, now, profile }: { today: string; now: Slot; profile: Prof
         {plan.meals.map((meal) => {
           const name = slotName(meal.slot), key = `${day}:${meal.slot}`, done = eaten.has(key);
           const current = isToday && meal.slot === now;
+          if (!meal.menu && picking) return (
+            <article key={meal.slot} className={"meal empty" + (current ? " current" : "")}>
+              <p className="slot">{name}{current && <em>지금 끼니</em>}</p>
+              <h2>아직 고르지 않았어요</h2>
+              <Link className="btn pick-btn" href={pickHref(meal.slot)}>{name} 메뉴 고르기</Link>
+            </article>
+          );
           if (!meal.menu) return (
             <article key={meal.slot} className="meal empty">
               <p className="slot">{name}</p>
@@ -84,7 +98,8 @@ function Body({ today, now, profile }: { today: string; now: Slot; profile: Prof
                   <p>{menu.ingredients.join(", ")}</p>
                   {menu.seasonings.length > 0 && <p><b>양념</b> {menu.seasonings.join(", ")}</p>}
                 </details>
-                {day <= today
+                {picking && <Link className="link" href={pickHref(meal.slot)}>바꾸기</Link>}
+                {demo ? null : day <= today
                   ? <button className="eat" aria-pressed={done} onClick={() => toggle(key)}
                       aria-label={`${name} 먹었어요`}><Icon name="check" size={18} />먹었어요</button>
                   : <span className="later">예정</span>}

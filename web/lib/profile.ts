@@ -3,16 +3,22 @@ import type { AllergenId } from "./allergens.ts";
 import { SLOTS } from "./menus.ts";
 import type { Menu, Slot } from "./menus.ts";
 
-/** 건강 답변은 항목별로 남기지 않고, 자동 식단을 만들어도 되는지(autoPlan)만 저장한다. */
+/**
+ * 건강 답변은 항목별로 남기지 않고 방식(mode)만 저장한다.
+ * auto = 식단 자동 구성, pick = 메뉴를 보고 직접 고르기(질환·약), stop = 상담 안내만(18세 미만·임신/수유·식사 문제 치료)
+ */
+export type Mode = "auto" | "pick" | "stop";
 export type Profile = {
-  v: 1; autoPlan: boolean;
+  v: 2; mode: Mode;
   allergens: AllergenId[]; otherAllergies: string[]; dislikes: string[];
   slots: Slot[]; people: number; maxMinutes: number; budget: number;
 };
 export const EMPTY: Profile = {
-  v: 1, autoPlan: false, allergens: [], otherAllergies: [], dislikes: [],
+  v: 2, mode: "stop", allergens: [], otherAllergies: [], dislikes: [],
   slots: SLOTS.map((s) => s.id), people: 1, maxMinutes: 0, budget: 0,
 };
+/** 설정 전에 보여 주는 예시 식단용 */
+export const DEMO: Profile = { ...EMPTY, mode: "auto" };
 export const MAX_WORDS = 20;
 
 const words = (x: unknown) => Array.isArray(x)
@@ -23,11 +29,13 @@ const num = (x: unknown, ok: number[], or: number) => (typeof x === "number" && 
 export function parseProfile(raw: string | null): Profile | null {
   try {
     const p = JSON.parse(raw ?? "null");
-    if (!p || p.v !== 1 || typeof p.autoPlan !== "boolean" || !Array.isArray(p.allergens)) return null;
+    // 예전 저장값(v1): 자동 식단이던 사람만 이어 쓰고, 멈춤이던 사람은 설정을 다시 받는다.
+    const mode: Mode | undefined = p?.v === 1 ? (p.autoPlan === true ? "auto" : undefined) : ["auto", "pick", "stop"].includes(p?.mode) ? p.mode : undefined;
+    if (!mode || !Array.isArray(p.allergens)) return null;
     if (!p.allergens.every((a: unknown) => ALLERGENS.some((x) => x.id === a))) return null;
     const slots = SLOTS.map((s) => s.id).filter((s) => Array.isArray(p.slots) && p.slots.includes(s));
     return {
-      v: 1, autoPlan: p.autoPlan, allergens: p.allergens, otherAllergies: words(p.otherAllergies), dislikes: words(p.dislikes),
+      v: 2, mode, allergens: p.allergens, otherAllergies: words(p.otherAllergies), dislikes: words(p.dislikes),
       slots: slots.length ? slots : EMPTY.slots, people: num(p.people, [1, 2, 3, 4, 5, 6], 1),
       maxMinutes: num(p.maxMinutes, [0, 15, 20], 0), budget: num(p.budget, [0, 50000, 100000, 150000], 0),
     };
