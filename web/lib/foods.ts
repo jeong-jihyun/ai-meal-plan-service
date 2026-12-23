@@ -188,7 +188,19 @@ export function similarFoods(text: string): Food[] {
   const score = (key: string) => Math.max(0, ...words.map((w) => (key === w ? 100 : key.startsWith(w) || key.endsWith(w) ? 60 : key.includes(w) ? 40 : w.includes(key) ? 50 : 0))) ;
   return KEYS.map((x) => ({ f: x.f, s: score(x.key), n: x.key.length })).filter((x) => x.s).sort((a, b) => b.s - a.s || a.n - b.n).slice(0, 4).map((x) => x.f);
 }
+/** 메뉴마다 직접 고친 칼로리 {메뉴 번호: kcal} */
+export type MyKcal = Record<string, number>;
+/** 0~5000 정수만. 아니면 null */
+export function parseKcal(v: unknown): number | null {
+  const n = typeof v === "number" ? v : typeof v === "string" && /^[\d,]+$/.test(v.trim()) ? Number(v.replace(/,/g, "")) : NaN;
+  return Number.isInteger(n) && n >= 0 && n <= 5000 ? n : null;
+}
+export function parseMyKcal(raw: string | null): MyKcal {
+  try { return Object.fromEntries(Object.entries((JSON.parse(raw ?? "{}") ?? {}) as MyKcal).filter(([id, k]) => menuById(id) && parseKcal(k) !== null)); } catch { return {}; }
+}
+/** 이 끼니만 고친 값을 뺀 칼로리. 모르면 null */
+export const baseKcal = (e: Entry, mine: MyKcal = {}): number | null => (e.menu ? mine[e.menu] ?? menuById(e.menu)?.kcal : e.food ? foodByName(e.food)?.kcal : undefined) ?? null;
 /** 먹은 끼니의 칼로리. 모르면 null */
-export const entryKcal = (e: Entry): number | null => (e.menu ? menuById(e.menu)?.kcal : e.food ? foodByName(e.food)?.kcal : undefined) ?? null;
+export const entryKcal = (e: Entry, mine: MyKcal = {}): number | null => e.kcal ?? baseKcal(e, mine);
 /** 합계는 10단위로 어림한다(모두 추정치라서). */
 export const about = (n: number) => (Math.round(n / 10) * 10).toLocaleString("ko-KR");

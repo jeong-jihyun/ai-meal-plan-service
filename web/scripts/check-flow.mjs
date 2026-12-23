@@ -107,23 +107,28 @@ await p.goto(base + "/my"); await p.getByText("바라는 식사", { exact: true 
 await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("mealmap:profile")); v.quiet = true; localStorage.setItem("mealmap:profile", JSON.stringify(v)); });
 
 // 먹은 기록
-await p.goto(base + "/log"); await title("기록");
-const rows = p.locator(".log-row"), before = await p.locator(".log-row b:not(.none)").count();
-ok("오늘 화면에서 누른 끼니가 기록에 있음", before >= 1);
-const empty = p.locator(".log-row", { has: p.locator(".none") }).first(); await empty.click();
-await p.getByLabel("다른 걸 먹었다면").fill("친구와 국밥"); await btn("남기기").click(); await p.getByText("친구와 국밥").waitFor();
-await btn("좋았어요").click(); await p.reload(); await p.getByText("친구와 국밥").waitFor();
-ok("다른 음식과 만족도를 남기고 새로고침해도 유지", (await p.locator(".log-row", { hasText: "친구와 국밥" }).innerText()).includes("좋았어요"));
-await p.locator(".log-row", { hasText: "친구와 국밥" }).click(); await btn("기록 지우기").click(); ok("기록을 지움", (await p.locator(".log-row b:not(.none)").count()) === before);
-await p.getByRole("button", { name: "지난주" }).click(); await p.locator(".log-day").nth(6).waitFor(); await p.locator(".log-row").first().click(); await btn("이 메뉴를 먹었어요").click();
-ok("지난주도 돌아보고 남김", (await p.locator(".log-row b:not(.none)").count()) === 1);
-ok("숫자 숨기기면 식품군 표가 없음", (await p.locator(".grid-week").count()) === 0);
-const quiet = (q) => p.evaluate((q) => { const v = JSON.parse(localStorage.getItem("mealmap:profile")); v.quiet = q; localStorage.setItem("mealmap:profile", JSON.stringify(v)); }, q), lastWeek = async () => { await p.reload(); await p.getByRole("button", { name: "지난주" }).click(); await p.locator(".log-day").nth(6).waitFor(); };
-await quiet(false); await lastWeek(); ok("끄면 먹은 식품군이 표에 보임", (await p.locator(".grid-week i.on").count()) > 0);
-await p.evaluate(() => localStorage.setItem("mealmap:hideKcal", "0")); await lastWeek(); await p.locator(".log-row").nth(1).click(); await p.getByLabel("다른 걸 먹었다면").fill("짜장면"); await p.locator(".similar button").first().click();
-ok("적은 음식의 칼로리를 자료집에서 찾음", (await p.locator(".log-row").nth(1).innerText()).includes("797kcal") && (await p.locator(".log-day h2").first().innerText()).includes("kcal"));
-await btn("기록 지우기").click(); await quiet(true); await lastWeek();
-await p.locator(".log-row", { has: p.locator("b:not(.none)") }).click(); await btn("기록 지우기").click();
+await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("mealmap:profile")); v.quiet = false; localStorage.setItem("mealmap:profile", JSON.stringify(v)); localStorage.setItem("mealmap:hideKcal", "0"); });
+const logRow = (n) => p.locator(".log-item").nth(n), logSum = () => p.locator(".log-sum").innerText();
+await p.goto(base + "/log"); await title("기록"); await logRow(0).waitFor();
+ok("오늘 화면에서 누른 끼니가 기록에 있음", (await p.locator(".log-item.has").count()) >= 1);
+await p.getByRole("button", { name: "지난주" }).click(); await p.locator(".log-item:not(.has)").nth(2).waitFor();
+await logRow(0).getByRole("button", { name: "먹었어요" }).click(); await logRow(0).getByRole("button", { name: "좋았어요" }).click();
+ok("한 번 눌러 남기고 만족도 고르기", (await logRow(0).locator(".slot").innerText()).includes("좋았어요") && (await logSum()).includes("먹은 끼니 1"));
+await logRow(0).getByRole("button", { name: "칼로리 고치기" }).click(); await p.getByLabel("칼로리", { exact: true }).fill("많이"); ok("숫자가 아니면 저장 못 함", await btn("저장").isDisabled());
+await p.getByLabel("칼로리", { exact: true }).fill("123"); await btn("저장").click(); ok("이 끼니 칼로리를 직접 고침", (await logRow(0).innerText()).includes("약 123kcal") && (await logSum()).includes("120kcal"));
+await logRow(0).getByRole("button", { name: "칼로리 고치기" }).click(); await p.getByRole("button", { name: /^원래 값/ }).click(); ok("원래 값으로 되돌림", !(await logRow(0).innerText()).includes("123kcal"));
+await logRow(1).getByRole("button", { name: "다른 음식" }).click(); await p.getByLabel("먹은 음식").fill("짜장면"); await p.locator(".similar button").first().click();
+ok("적은 음식의 칼로리를 자료집에서 찾음", (await logRow(1).innerText()).includes("797kcal"));
+await logRow(2).getByRole("button", { name: "다른 음식" }).click(); await p.getByLabel("먹은 음식").fill("엄마표 뚝딱"); await btn("남기기").click(); ok("모르는 음식은 칼로리 모름", (await logRow(2).innerText()).includes("칼로리 모름") && (await logSum()).includes("모르는 1끼"));
+await logRow(2).getByRole("button", { name: "칼로리 넣기" }).click(); await p.getByLabel("칼로리", { exact: true }).pressSequentially("450"); ok("칼로리 칸의 글자가 보이는 크기", (await p.locator("#kcal").evaluate((x) => parseFloat(getComputedStyle(x).fontSize))) >= 16); await btn("저장").click();
+await p.goto(base + "/log"); await logRow(0).waitFor(); await p.getByRole("button", { name: "지난주" }).click(); await p.getByText("엄마표 뚝딱").waitFor();
+ok("다시 열어도 그대로 있음", (await logRow(2).innerText()).includes("450kcal"));
+for (const n of [2, 1, 0]) { await logRow(n).locator(".log-head").click(); await logRow(n).getByRole("button", { name: "기록 지우기" }).click(); } ok("기록을 지움", (await p.locator(".log-item.has").count()) === 0);
+await p.goto(base + "/log?date=9999-99-99"); await logRow(0).waitFor(); ok("이상한 날짜 주소는 오늘로", (await p.locator(".page-head p").innerText()).includes("오늘"));
+await p.goto(base + "/menu/d3"); await p.locator(".steps").waitFor(); await btn("칼로리 고치기").click(); await p.getByLabel("칼로리", { exact: true }).fill("321"); await btn("저장").click();
+ok("메뉴 칼로리를 고침", (await p.locator(".page-head").innerText()).includes("약 321kcal (직접 고친 값)")); await btn("칼로리 고치기").click(); await p.getByRole("button", { name: /^원래 값/ }).click();
+await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("mealmap:profile")); v.quiet = true; localStorage.setItem("mealmap:profile", JSON.stringify(v)); });
+await p.goto(base + "/log"); await logRow(0).waitFor(); ok("숫자를 숨기면 기록에도 숫자가 없음", !(await p.locator("main").innerText()).includes("kcal") && (await p.locator(".log-sum").count()) === 0);
 
 // 장보기
 await p.goto(base + "/shop"); await p.getByRole("button", { name: "다음 주" }).click(); await p.locator(".goods").first().waitFor();

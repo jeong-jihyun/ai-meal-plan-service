@@ -5,11 +5,11 @@ import { reasons } from "@/lib/care";
 import { GROUPS, SLOTS, wrapName, menuById } from "@/lib/menus";
 import { WEEKDAYS, label, weekdayIndex } from "@/lib/date";
 import { dayPlan, groupsOf, weekPlan } from "@/lib/plan";
-import type { Slot } from "@/lib/menus";
+import type { Menu, Slot } from "@/lib/menus";
 import type { Profile } from "@/lib/profile";
 import { about } from "@/lib/foods";
 import type { Entry } from "@/lib/log";
-import { useKcal, useLog, usePicks } from "@/lib/store";
+import { useKcal, useLog, useMyKcal, usePicks } from "@/lib/store";
 import { CareNote, Guides } from "./Care";
 import { DemoBar, Gate } from "./Gate";
 import { Icon } from "./icons";
@@ -32,7 +32,8 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
   const [log, setLog] = useLog(), eaten = new Set(Object.keys(log));
   const plan = dayPlan(day, profile, picks), have = groupsOf(plan);
   const lack = GROUPS.filter((g) => !have.includes(g.id)).map((g) => g.name);
-  const showKcal = useKcal(profile), sum = plan.meals.reduce((n, m) => n + (m.menu?.kcal ?? 0), 0);
+  const [mine] = useMyKcal(), kcalOf = (m: Menu | null) => (m ? mine[m.id] ?? m.kcal : 0);
+  const showKcal = useKcal(profile), sum = plan.meals.reduce((n, m) => n + kcalOf(m.menu), 0);
   const isToday = day === today;
   // 펼쳐 둘 끼니 하나: 누른 것, 아니면 지금 끼니, 아니면 첫 끼니
   const open = picked ?? (isToday && profile.slots.includes(now) ? now : profile.slots[0]);
@@ -84,7 +85,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
             if (!isOpen) return (
               <article key={meal.slot} className={cls}>{slot}
                 <button className="more" aria-expanded={false} onClick={() => setPicked(meal.slot)}>
-                  <b>{wrapName(menu.name)}</b><span className="meta">{menu.minutes}분{showKcal && ` · 약 ${menu.kcal}kcal`}{check && <span className="warn"> · 성분 확인 필요</span>}</span>
+                  <b>{wrapName(menu.name)}</b><span className="meta">{menu.minutes}분{showKcal && ` · 약 ${kcalOf(menu)}kcal`}{check && <span className="warn"> · 성분 확인 필요</span>}</span>
                 </button>
               </article>
             );
@@ -92,11 +93,13 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
               <article key={meal.slot} className={cls + " open"}>{slot}
                 <div className="box">
                   <h2>{wrapName(menu.name)}</h2>
-                  <p className="meta">{[`${menu.minutes}분`, showKcal && `약 ${menu.kcal}kcal`, reasons(fit, wish.why)].filter(Boolean).join(" · ")}</p>
+                  <p className="meta">{[`${menu.minutes}분`, showKcal && `약 ${kcalOf(menu)}kcal`, reasons(fit, wish.why)].filter(Boolean).join(" · ")}</p>
                   {check && <p className="check-note"><b>성분 확인 필요</b> 포장지에서 살펴보세요: {verdict.why.join(", ")}</p>}
                   <div className="acts">
                     {demo ? null : day <= today
-                      ? <button className="eat" aria-pressed={done} onClick={() => { setPicked(meal.slot); setLog(key, done ? null : { menu: menu.id }); }} aria-label={`${slotName(meal.slot)} 먹었어요`}>{done && <Icon name="check" size={18} />}먹었어요</button>
+                      ? done && (log[key].text || log[key].feel || log[key].kcal !== undefined)
+                        ? <Link className="eat" href={`/log?date=${day}`} aria-label={`${slotName(meal.slot)} 기록 보기`}><Icon name="check" size={18} />먹었어요</Link>
+                        : <button className="eat" aria-pressed={done} onClick={() => { setPicked(meal.slot); setLog(key, done ? null : { menu: menu.id }); }} aria-label={`${slotName(meal.slot)} 먹었어요`}>{done && <Icon name="check" size={18} />}먹었어요</button>
                       : <span className="later">예정</span>}
                     <Link href={`/menu/${menu.id}`}>만드는 법</Link>
                     {!demo && <Link href={`/pick?date=${day}&slot=${meal.slot}`}>바꾸기</Link>}
