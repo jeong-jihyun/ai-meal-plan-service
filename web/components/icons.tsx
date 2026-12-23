@@ -25,7 +25,7 @@ export function Logo() {
       <svg viewBox="0 0 64 64" aria-hidden="true">
         <rect width="64" height="64" rx="16" fill="var(--primary)" />
         <path d="M11 32h42a21 19 0 0 1-13 17.500V52H24v-2.500A21 19 0 0 1 11 32z" fill="#fff" />
-        <circle cx="19" cy="21" r="5" fill="#fff" /><circle cx="32" cy="17" r="5" fill="#FFC94A" /><circle cx="45" cy="21" r="5" fill="#fff" />
+        <circle cx="19" cy="21" r="5" fill="#fff" /><circle cx="32" cy="17" r="5" fill="#fff" /><circle cx="45" cy="21" r="5" fill="#fff" />
       </svg>끼니맵
     </span>
   );

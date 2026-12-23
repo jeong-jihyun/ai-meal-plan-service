@@ -85,5 +85,5 @@ export const MENUS: Menu[] = [
 ];
 export const menuById = (id: string) => MENUS.find((x) => x.id === id);
 
-/** 줄이 "·"로 시작하지 않게, 가운뎃점 뒤에서만 줄을 바꾼다. */
-export const wrapName = (name: string) => name.replaceAll("·", "\u2060·\u200b");
+/** 화면에는 "대구살 채소찜, 잡곡밥"처럼 쉼표로 보여 준다. */
+export const wrapName = (name: string) => name.replaceAll("·", ", ");

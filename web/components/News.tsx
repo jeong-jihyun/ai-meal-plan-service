@@ -67,7 +67,7 @@ function All({ p }: { p: Profile }) {
   return (
     <div className="narrow">
       <header className="page-head pick-head"><Link className="icon-btn" href="/" aria-label="오늘 화면으로"><Icon name="left" /></Link>
-        <div><p className="eyebrow">NEWS</p><h1>건강 식단 뉴스</h1><p>식약처·질병관리청의 최근 90일 소식</p></div></header>
+        <div><p>식약처·질병관리청의 최근 90일 소식</p><h1>건강 식단 뉴스</h1></div></header>
       {data === undefined ? <div className="loading" role="status">불러오는 중이에요</div> : !list.length ? <Fail retry={retry} /> : <>
         {tags.length > 1 && <div className="chips news-tags" role="group" aria-label="소식 종류">
           {[{ id: "all" as const, name: "전체" }, ...tags].map((t) => <button key={t.id} className={"chip" + (tag === t.id ? " on" : "")} aria-pressed={tag === t.id} onClick={() => setTag(t.id)}>{t.name}</button>)}

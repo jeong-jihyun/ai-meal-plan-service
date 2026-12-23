@@ -14,7 +14,7 @@ const CARE = "어떤 식사 관리가 필요하세요?", ALLERGY = "알레르기
 
 // 1. 처음 설정
 await p.goto(base); await p.locator(".demo").waitFor();
-ok("처음 오면 예시 식단이 보임", (await p.locator(".meal").count()) === 4 && (await p.locator(".eat").count()) === 0);
+ok("처음 오면 예시 식단이 보임", (await p.locator(".meal").count()) === 4 && (await p.locator(".meal.open").count()) === 1 && (await p.locator(".eat").count()) === 0);
 await p.getByRole("link", { name: "내 식단 만들기" }).click();
 ok("내 식단 만들기 → 설정", await title(CARE));
 await btn("다음").click(); ok("고르지 않으면 안내", await says("하나 이상"));
@@ -47,10 +47,12 @@ ok("혈압 초안에 국·찌개·김치 없음", !/찌개|미역국|곰탕|전�
 
 // 2. 오늘
 const today = async () => { await p.goto(base); await p.locator(".meal").first().waitFor(); };
-await today(); await p.locator(".eat").first().click();
+const openMeal = async (n) => { const m = p.locator(".meal").nth(n); if (await m.locator(".more").count()) await m.locator(".more").click(); await m.locator(".box").waitFor(); return m; };
+await today(); await (await openMeal(0)).locator(".eat").click();
 ok("먹었어요가 달력 점에 표시", (await p.locator(".days i.ate").count()) === 1);
 await p.reload(); await p.locator(".days i.ate").waitFor();
-ok("새로고침해도 남아 있음", (await p.locator(".eat").first().getAttribute("aria-pressed")) === "true");
+ok("새로고침해도 남아 있음", (await (await openMeal(0)).locator(".eat").getAttribute("aria-pressed")) === "true");
+ok("펼친 끼니는 늘 하나", (await p.locator(".meal.open").count()) === 1);
 const last = p.locator(".days button").nth(6);
 if (!(await last.getAttribute("aria-label")).includes("오늘")) {
   await last.click(); ok("앞날에는 '먹었어요'가 없음", (await p.locator(".eat").count()) === 0);
@@ -63,17 +65,18 @@ await my(); await p.getByRole("link", { name: "바꾸기" }).nth(2).click(); awa
 await btn("간식").click(); await btn("저장").click(); await title("마이");
 ok("끼니 바꾸기 저장", !(await p.locator(".kv").innerText()).includes("간식"));
 await today(); ok("오늘 화면에서 간식이 빠짐", (await p.locator(".meal").count()) === 3);
-await my(); await p.getByRole("switch").click(); await today();
-ok("숫자 숨기기", !(await p.locator(".meals").innerText()).includes("kcal"));
+await p.goto(base + "/menu/d3"); await p.locator(".steps").waitFor(); const shown = (await p.locator("main").innerText()).includes("kcal");
+await my(); await p.getByRole("switch").click(); await p.goto(base + "/menu/d3"); await p.locator(".steps").waitFor();
+ok("숫자 숨기기", shown && !(await p.locator("main").innerText()).includes("kcal"));
 
 // 4. 바꾸기, 메뉴 상세, 길잡이
 await p.goto(base); await p.locator(".meal").first().waitFor();
 ok("관리 목적 안내가 보임", (await p.locator(".care-note").innerText()).includes("혈압"));
-await p.locator(".days button").nth(6).click(); await p.locator(".meal").nth(2).getByRole("link", { name: "바꾸기" }).click(); await title("저녁 바꾸기");
+await p.locator(".days button").nth(6).click(); await (await openMeal(2)).getByRole("link", { name: "바꾸기" }).click(); await title("저녁 바꾸기");
 const row = p.locator(".picks button[aria-pressed=false]").last(), name = await row.locator("b").first().innerText(); await row.click();
 await p.locator(".meal").nth(2).filter({ hasText: name }).waitFor(); ok("다른 날 메뉴를 바꾸면 그날로 돌아와 반영", (await p.locator(".days button").nth(6).getAttribute("aria-pressed")) === "true");
 await p.reload(); await p.locator(".meal").nth(2).filter({ hasText: name }).waitFor(); ok("새로고침해도 바꾼 메뉴 유지", true);
-await p.locator(".meal").first().getByRole("link", { name: "만드는 법" }).click(); await p.locator(".steps li").first().waitFor();
+await (await openMeal(0)).getByRole("link", { name: "만드는 법" }).click(); await p.locator(".steps li").first().waitFor();
 ok("만드는 법과 재료", (await p.locator(".steps li").count()) >= 2);
 await p.getByRole("button", { name: "뒤로" }).click(); await title("의 끼니");
 await p.locator(".guides a").first().click();

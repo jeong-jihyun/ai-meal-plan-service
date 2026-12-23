@@ -80,6 +80,9 @@ export function traits(m: Menu): Set<Trait> {
   return t;
 }
 
+/** 메뉴를 고른 까닭 2개까지. 바라는 식사가 먼저다. */
+export const reasons = (f: Fit, wish: string[]) => [...wish, ...f.good.filter((g) => !wish.some((w) => w.includes(g)))].slice(0, 2).join(", ");
+
 export type Fit = { score: number; good: string[]; tips: string[] };
 /** 고른 관리 목적에 메뉴가 얼마나 맞는지. 콩팥 관리는 칼륨이 많은 재료의 장점을 점수로 치지 않는다. */
 export function fit(m: Menu, cares: CareId[]): Fit {

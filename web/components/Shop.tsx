@@ -41,7 +41,7 @@ function Body({ today, p, demo }: { today: string; p: Profile; demo: boolean }) 
   return (
     <div className="narrow">
       <header className="page-head">
-        <div><p className="eyebrow">SHOPPING LIST</p><h1>장보기</h1><p>{shortLabel(from)} ~ {shortLabel(addDays(week, 6))} · {p.people}명</p></div>
+        <div><p>{shortLabel(from)} ~ {shortLabel(addDays(week, 6))} · {p.people}명</p><h1>장보기</h1></div>
         <div className="seg" role="group" aria-label="주 고르기">
           <button aria-pressed={!next} onClick={() => setNext(false)}>이번 주</button>
           <button aria-pressed={next} onClick={() => setNext(true)}>다음 주</button>
