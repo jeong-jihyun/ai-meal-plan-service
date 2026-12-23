@@ -3,15 +3,22 @@ import { useState } from "react";
 import { SLOTS, wrapName } from "@/lib/menus";
 import { WEEKDAYS, addDays, shortLabel, weekStart, weekdayIndex } from "@/lib/date";
 import { weekPlan } from "@/lib/plan";
+import type { Profile } from "@/lib/profile";
 import { useFlag } from "@/lib/store";
+import { Blocked } from "./Blocked";
+import { Gate } from "./Gate";
 import { Icon } from "./icons";
 import { Plate } from "./Plate";
 
 export function Week({ today }: { today: string }) {
+  return <Gate>{(p) => (p.autoPlan ? <Body today={today} profile={p} /> : <Blocked title="주간 식단" />)}</Gate>;
+}
+
+function Body({ today, profile }: { today: string; profile: Profile }) {
   const [next, setNext] = useState(false);
   const [hideKcal] = useFlag("hideKcal");
   const start = addDays(weekStart(today), next ? 7 : 0);
-  const days = weekPlan(start);
+  const days = weekPlan(start, profile);
   return (
     <>
       <header className="page-head">
@@ -25,20 +32,22 @@ export function Week({ today }: { today: string }) {
         </div>
       </header>
       {!next && weekdayIndex(today) > 0 && <a className="jump" href="#today">오늘 식단으로 이동</a>}
-      <div className="week">
+      <div className="week" style={{ "--n": profile.slots.length } as React.CSSProperties}>
         {days.map((d, i) => (
           <section key={d.date} id={d.date === today ? "today" : undefined} className={"day" + (d.date === today ? " is-today" : "")} aria-label={`${WEEKDAYS[i]}요일`}>
             <h2>{WEEKDAYS[i]} <span>{shortLabel(d.date)}</span>{d.date === today && <em>오늘</em>}</h2>
             <ul>
-              {SLOTS.map((s) => {
-                const menu = d.meals[s.id];
+              {d.meals.map((meal) => {
+                const { menu } = meal, name = SLOTS.find((s) => s.id === meal.slot)!.name;
+                if (!menu) return <li key={meal.slot} className="none"><div><span className="slot">{name}</span><b>맞는 메뉴 부족</b></div></li>;
                 return (
-                  <li key={s.id}>
+                  <li key={meal.slot}>
                     <Plate groups={menu.groups} size={32} />
                     <div>
-                      <span className="slot">{s.name}</span>
+                      <span className="slot">{name}</span>
                       <b>{wrapName(menu.name)}</b>
                       <span className="meta">{menu.minutes}분{!hideKcal && ` · 약 ${menu.kcal}kcal`}</span>
+                      {meal.verdict.status === "check" && <span className="tag check">성분 확인 필요</span>}
                     </div>
                   </li>
                 );
@@ -47,7 +56,7 @@ export function Week({ today }: { today: string }) {
           </section>
         ))}
       </div>
-      <p className="note"><Icon name="check" size={18} />같은 메뉴는 한 주에 2번까지만 넣어요.</p>
+      <p className="note"><Icon name="check" size={18} />같은 메뉴는 한 주에 2번까지만 넣어요. 성분 확인이 필요한 까닭은 오늘 화면의 카드에 나와요.</p>
     </>
   );
 }

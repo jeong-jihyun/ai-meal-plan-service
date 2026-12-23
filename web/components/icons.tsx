@@ -6,6 +6,9 @@ const P = {
   my: <><circle cx="12" cy="8" r="4" /><path d="M4 21c1-4 4-6 8-6s7 2 8 6" /></>,
   check: <path d="M5 12.500l4.500 4.500L19 7.500" />,
   left: <path d="M15 18l-6-6 6-6" />,
+  alert: <><path d="M12 3.500l9.500 16.500h-19z" /><path d="M12 10v4.500M12 17.300v.2" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
+  close: <path d="M6 6l12 12M18 6L6 18" />,
   right: <path d="M9 18l6-6-6-6" />,
 };
 export type IconName = keyof typeof P;

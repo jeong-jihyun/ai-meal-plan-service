@@ -1,5 +1,7 @@
 "use client";
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
+import { parseProfile } from "./profile";
+import type { Profile } from "./profile";
 
 // 이 기기에만 저장한다. 저장이 막힌 브라우저에서도 화면은 그대로 동작한다.
 const memory = new Map<string, string>();
@@ -37,4 +39,20 @@ export function useEaten(): [Set<string>, (id: string) => void] {
     write("eaten", JSON.stringify([...next]));
   }, []);
   return [parse(raw), toggle];
+}
+
+/** undefined = 아직 읽는 중, null = 처음 설정 전 */
+export function useProfile(): Profile | null | undefined {
+  const raw = useSyncExternalStore(subscribe, () => read("profile") ?? "", () => undefined);
+  return useMemo(() => (raw === undefined ? undefined : parseProfile(raw)), [raw]);
+}
+export const saveProfile = (p: Profile) => write("profile", JSON.stringify(p));
+
+/** 이 기기에 저장된 끼니맵 기록을 모두 지운다. */
+export function clearAll() {
+  memory.clear();
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith(PREFIX)) localStorage.removeItem(k);
+  } catch { /* 저장이 막힌 브라우저: 지울 것이 없다 */ }
+  listeners.forEach((l) => l());
 }
