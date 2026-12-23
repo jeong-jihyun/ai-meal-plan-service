@@ -6,7 +6,7 @@ import { weekPlan } from "@/lib/plan";
 import type { Profile } from "@/lib/profile";
 import { AISLES, amount, missing, shareText, shoppingList } from "@/lib/shopping";
 import type { Item, Mark, Use } from "@/lib/shopping";
-import { useEaten, usePicks, useShop } from "@/lib/store";
+import { useLog, usePicks, useShop } from "@/lib/store";
 import { DemoBar, Gate } from "./Gate";
 import { Icon } from "./icons";
 import { WordInput } from "./WordInput";
@@ -20,7 +20,7 @@ const uses = (item: Item, left: Use[]) => <span className="uses">{left.slice(0, 
 function Body({ today, p, demo }: { today: string; p: Profile; demo: boolean }) {
   const [next, setNext] = useState(false);
   const [msg, setMsg] = useState(""), [word, setWord] = useState("");
-  const [picks] = usePicks(), [eaten] = useEaten();
+  const [picks] = usePicks(), [log] = useLog(), eaten = new Set(Object.keys(log));
   const week = addDays(weekStart(today), next ? 7 : 0), from = next ? week : today;
   const [shop, save] = useShop(week);
   const { items, seasonings, meals } = shoppingList(weekPlan(week, p, picks), p, from, eaten);

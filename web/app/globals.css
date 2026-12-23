@@ -112,6 +112,14 @@ h2 { font-size: 17px; line-height: 1.45; font-weight: 600; }
 input[type=checkbox]:not([role=switch]) { appearance: none; flex: none; width: 22px; height: 22px; margin: 0; border: 1.500px solid var(--dot); border-radius: 7px; background: #fff center/13px no-repeat; cursor: pointer; }
 input[type=checkbox]:not([role=switch]):checked { border-color: var(--primary); background-color: var(--primary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.500l4.500 4.500L19 7.500'/%3E%3C/svg%3E"); }
 
+/* 기록 */
+.week-nav { display: flex; margin-right: -12px; } .week-nav .icon-btn { color: var(--mid); }
+.grid-week { width: 100%; margin: 18px 0 6px; border-collapse: collapse; } .grid-week th { padding: 7px 0; font-size: 14px; font-weight: 400; text-align: left; } .grid-week thead th { font-size: 12px; color: var(--muted); text-align: center; } .grid-week td { text-align: center; }
+.grid-week i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--line); vertical-align: middle; } .grid-week i.on { background: var(--mid); }
+.log-day { padding: 20px 0 8px; border-top: 1px solid var(--line); } .log-day h2 { font-size: 15px; margin-bottom: 6px; } .log-day:first-of-type { margin-top: 24px; }
+.log-row { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 0 4px; width: 100%; min-height: 48px; } .log-row .slot { line-height: 24px; } .log-row b { font-weight: 500; } .log-row .none { color: var(--muted); } .log-row .meta { color: var(--mid); }
+.log-edit { margin: 4px 0 14px; padding: 18px 20px; border-radius: var(--r-box); background: var(--soft); display: grid; gap: 12px; } .log-edit .chip { background: #fff; } .log-edit .chip.on { background: var(--primary); } .log-edit .btn { background: #fff; } .log-edit .btn.main { background: var(--primary); } .log-edit label { font-size: 14px; }
+.log-acts { display: flex; justify-content: space-between; }
 /* 뉴스 */
 .news-list a { position: relative; display: grid; gap: 2px; padding: 14px 0; } .news-list li + li { border-top: 1px solid var(--line); } .news-list b { font-weight: 500; line-height: 1.5; } .news-list.wait li { height: 74px; }
 .news-meta { font-size: 13px; color: var(--muted); } .news-meta em { margin-right: 8px; } .news-meta em.recall { color: var(--warn); font-weight: 600; } .news-why { font-size: 13px; color: var(--muted); }

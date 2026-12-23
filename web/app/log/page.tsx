@@ -1,6 +1,6 @@
-import { Soon } from "@/components/Soon";
+import { DayWatcher } from "@/components/DayWatcher";
+import { LogView } from "@/components/LogView";
+import { todayKst } from "@/lib/date";
 export const metadata = { title: "기록" };
-export default function Page() {
-  return <Soon icon="log" title="기록" step={6}
-    items={["먹은 끼니 모아 보기", "끼니 만족도 남기기", "로그인하면 다른 기기에서도 이어 보기"]} />;
-}
+export const dynamic = "force-dynamic";
+export default function Page() { const today = todayKst(); return <><DayWatcher today={today} /><LogView key={today} today={today} /></>; }

@@ -4,6 +4,8 @@ import { parseProfile } from "./profile";
 import type { Profile } from "./profile";
 import type { Picks } from "./plan";
 import { addDays } from "./date";
+import { parseLog } from "./log";
+import type { Entry, Log } from "./log";
 import { parseShop } from "./shopping";
 import type { ShopState } from "./shopping";
 
@@ -31,18 +33,16 @@ export function useFlag(key: string): [boolean, (v: boolean) => void] {
   return [raw === "1", useCallback((v: boolean) => write(key, v ? "1" : "0"), [key])];
 }
 
-const parse = (raw: string | null): Set<string> => {
-  try { const v = JSON.parse(raw ?? "[]"); return new Set(Array.isArray(v) ? v : []); } catch { return new Set(); }
-};
-/** 먹은 끼니 표시. 키는 "날짜:끼니" */
-export function useEaten(): [Set<string>, (id: string) => void] {
-  const raw = useSyncExternalStore(subscribe, () => read("eaten"), () => null);
-  const toggle = useCallback((id: string) => {
-    const next = parse(read("eaten"));
-    if (!next.delete(id)) next.add(id);
-    write("eaten", JSON.stringify([...next]));
+const readLog = () => parseLog(read("log"), read("eaten"));
+/** 먹은 기록. set(키, null)은 지우기 */
+export function useLog(): [Log, (key: string, e: Entry | null) => void] {
+  const raw = useSyncExternalStore(subscribe, () => read("log"), () => null), old = useSyncExternalStore(subscribe, () => read("eaten"), () => null);
+  const set = useCallback((key: string, e: Entry | null) => {
+    const { [key]: _, ...rest } = readLog();
+    write("log", JSON.stringify(e ? { ...rest, [key]: e } : rest));
+    if (read("eaten")) write("eaten", "[]"); // 예전 목록은 위에서 옮겨 적었다
   }, []);
-  return [parse(raw), toggle];
+  return [useMemo(() => parseLog(raw, old), [raw, old]), set];
 }
 
 /** undefined = 아직 읽는 중, null = 처음 설정 전 */
@@ -64,11 +64,16 @@ export function clearAll() {
 const parsePicks = (raw: string | null): Picks => {
   try { const v = JSON.parse(raw ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; }
 };
-/** 직접 고른 메뉴 */
+/** 직접 고른 메뉴. 이미 먹은 끼니는 그때 먹은 메뉴로 보여 준다. */
 export function usePicks(): [Picks, (key: string, menuId: string) => void] {
   const raw = useSyncExternalStore(subscribe, () => read("picks"), () => null);
-  const pick = useCallback((key: string, id: string) => write("picks", JSON.stringify({ ...parsePicks(read("picks")), [key]: id })), []);
-  return [useMemo(() => parsePicks(raw), [raw]), pick];
+  const [log, setLog] = useLog();
+  const pick = useCallback((key: string, id: string) => {
+    write("picks", JSON.stringify({ ...parsePicks(read("picks")), [key]: id }));
+    const e = readLog()[key];
+    if (e) setLog(key, { ...e, menu: id, text: undefined });
+  }, [setLog]);
+  return [useMemo(() => ({ ...parsePicks(raw), ...Object.fromEntries(Object.entries(log).flatMap(([k, e]) => (e.menu ? [[k, e.menu]] : []))) }), [raw, log]), pick];
 }
 
 /** 주마다 따로 저장하는 장보기 표시. 지난주 것은 저장할 때 지운다. */

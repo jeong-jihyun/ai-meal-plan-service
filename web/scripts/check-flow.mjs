@@ -104,6 +104,22 @@ ok("바라는 식사에 답하면 첫 페이지로 돌아오고 권유가 사라
 await p.goto(base + "/my"); await p.getByText("바라는 식사", { exact: true }).waitFor(); ok("마이에 바라는 식사 표시", (await p.locator("main").innerText()).includes("두부·콩"));
 await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("mealmap:profile")); v.quiet = true; localStorage.setItem("mealmap:profile", JSON.stringify(v)); });
 
+// 먹은 기록
+await p.goto(base + "/log"); await title("기록");
+const rows = p.locator(".log-row"), before = await p.locator(".log-row b:not(.none)").count();
+ok("오늘 화면에서 누른 끼니가 기록에 있음", before >= 1);
+const empty = p.locator(".log-row", { has: p.locator(".none") }).first(); await empty.click();
+await p.getByLabel("다른 걸 먹었다면").fill("친구와 국밥"); await btn("남기기").click(); await p.getByText("친구와 국밥").waitFor();
+await btn("좋았어요").click(); await p.reload(); await p.getByText("친구와 국밥").waitFor();
+ok("다른 음식과 만족도를 남기고 새로고침해도 유지", (await p.locator(".log-row", { hasText: "친구와 국밥" }).innerText()).includes("좋았어요"));
+await p.locator(".log-row", { hasText: "친구와 국밥" }).click(); await btn("기록 지우기").click(); ok("기록을 지움", (await p.locator(".log-row b:not(.none)").count()) === before);
+await p.getByRole("button", { name: "지난주" }).click(); await p.locator(".log-day").nth(6).waitFor(); await p.locator(".log-row").first().click(); await btn("이 메뉴를 먹었어요").click();
+ok("지난주도 돌아보고 남김", (await p.locator(".log-row b:not(.none)").count()) === 1);
+ok("숫자 숨기기면 식품군 표가 없음", (await p.locator(".grid-week").count()) === 0);
+const quiet = (q) => p.evaluate((q) => { const v = JSON.parse(localStorage.getItem("mealmap:profile")); v.quiet = q; localStorage.setItem("mealmap:profile", JSON.stringify(v)); }, q), lastWeek = async () => { await p.reload(); await p.getByRole("button", { name: "지난주" }).click(); await p.locator(".log-day").nth(6).waitFor(); };
+await quiet(false); await lastWeek(); ok("끄면 먹은 식품군이 표에 보임", (await p.locator(".grid-week i.on").count()) > 0); await quiet(true); await lastWeek();
+await p.locator(".log-row", { has: p.locator("b:not(.none)") }).click(); await btn("기록 지우기").click();
+
 // 장보기
 await p.goto(base + "/shop"); await p.getByRole("button", { name: "다음 주" }).click(); await p.locator(".goods").first().waitFor();
 const sum = () => p.locator(".shop-sum b").innerText(), first = p.locator(".aisle .buy input").first(), item = (await first.getAttribute("aria-label")).replace(" 샀어요", "");
