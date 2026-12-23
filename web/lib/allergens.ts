@@ -33,10 +33,12 @@ type Info = { has?: AllergenId[]; may?: AllergenId[]; mixed?: boolean };
 const plain: Info = {};
 export const INGREDIENTS: Record<string, Info> = {
   ...Object.fromEntries(("바나나,쌀,오이,대파,사과,애호박,당근,고구마,시금치,연어,양파,무순,현미,파프리카,브로콜리,마늘,양상추,잡곡," +
-    "숙주,배추,느타리버섯,팽이버섯,양배추,상추,귤,블루베리,배,소금,올리브유,고춧가루").split(",").map((x) => [x, plain])),
+    "숙주,배추,느타리버섯,팽이버섯,양배추,상추,귤,블루베리,배,소금,올리브유,고춧가루," +
+    "단호박,깻잎,보리,가지,표고버섯,대구,무,청경채,감자,키위,딸기,병아리콩").split(",").map((x) => [x, plain])),
   달걀: { has: ["egg"] }, 우유: { has: ["milk"] }, 버터: { has: ["milk"] }, 치즈: { has: ["milk"], mixed: true },
   그릭요거트: { has: ["milk"], mixed: true }, 플레인요거트: { has: ["milk"], mixed: true },
   두부: { has: ["soy"] }, 콩나물: { has: ["soy"] }, 두유: { has: ["soy"], mixed: true },
+  연두부: { has: ["soy"] }, 검은콩: { has: ["soy"] }, 메밀묵: { has: ["buckwheat"], may: ["wheat"], mixed: true },
   오트밀: { may: ["wheat"] }, 아몬드: { has: ["almond"], may: ["peanut", "walnut", "cashew", "pinenut"] },
   호두: { has: ["walnut"], may: ["peanut", "almond", "cashew", "pinenut"] },
   통밀식빵: { has: ["wheat"], may: ["milk", "egg", "soy", "sesame", "peanut", "walnut"], mixed: true },

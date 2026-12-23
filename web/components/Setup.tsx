@@ -2,22 +2,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ALLERGENS, toAllergen } from "@/lib/allergens";
+import { CARES } from "@/lib/care";
 import { SLOTS } from "@/lib/menus";
 import { EMPTY } from "@/lib/profile";
-import type { Mode, Profile } from "@/lib/profile";
+import type { Profile } from "@/lib/profile";
 import { saveProfile, useProfile } from "@/lib/store";
-import { BlockedText, PickNote } from "./Blocked";
+import { CareNote } from "./Care";
 import { Icon, Logo } from "./icons";
 import { Review } from "./Review";
 import { WordInput } from "./WordInput";
 
-const HEALTH = [
-  "질환 때문에 식사를 조절하고 있어요",
-  "꾸준히 먹는 약이 있어요",
-  "임신 중이거나 수유 중이에요",
-  "식사 문제로 치료나 상담을 받고 있어요",
-];
-const STOP = [2, 3]; // 임신·수유, 식사 문제: 메뉴도 고르게 하지 않고 상담을 먼저 안내
 const DISLIKES = ["오이", "버섯", "당근", "브로콜리", "시금치", "콩나물", "연어", "고등어", "오징어", "김치"];
 const toggle = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
 
@@ -31,22 +25,20 @@ function Steps({ saved }: { saved: Profile | null }) {
   const router = useRouter(), params = useSearchParams();
   const edit = params.get("edit") === "1" && saved !== null;
   const [p, setP] = useState<Profile>(saved ?? EMPTY);
-  const [adult, setAdult] = useState<boolean | null>(null);
-  const [health, setHealth] = useState<number[]>([]);
-  const [noHealth, setNoHealth] = useState(false);
-  const [noAllergy, setNoAllergy] = useState(!!saved && saved.mode !== "stop" && !saved.allergens.length && !saved.otherAllergies.length);
-  const [healthDone, setHealthDone] = useState(saved !== null);
-  const [allergyDone, setAllergyDone] = useState(!!saved && saved.mode !== "stop");
+  const [balanced, setBalanced] = useState(!!saved && !saved.care.length);
+  const [avoid, setAvoid] = useState("");
+  const [noAllergy, setNoAllergy] = useState(!!saved && !saved.allergens.length && !saved.otherAllergies.length);
+  const [careDone, setCareDone] = useState(saved !== null);
+  const [allergyDone, setAllergyDone] = useState(saved !== null);
   const [other, setOther] = useState(""), [dislike, setDislike] = useState("");
   const [error, setError] = useState("");
   const top = useRef<HTMLHeadingElement>(null);
 
   // 앞 단계를 답하지 않고 뒤 단계 주소로 바로 오면 답하지 않은 단계부터 보여 준다.
   const want = Math.min(4, Math.max(1, Number(params.get("step")) || 1));
-  const step = !healthDone ? 1 : !allergyDone ? Math.min(want, 2) : want;
-  const blocked = params.get("blocked") === "1" && healthDone && p.mode !== "auto";
+  const step = !careDone ? 1 : !allergyDone ? Math.min(want, 2) : want;
 
-  useEffect(() => { setError(""); window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [step, blocked]);
+  useEffect(() => { setError(""); window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [step]);
 
   const set = (x: Partial<Profile>) => { setP((o) => ({ ...o, ...x })); setError(""); };
   const go = (n: number) => router.push(`/setup?step=${n}`);
@@ -59,22 +51,13 @@ function Steps({ saved }: { saved: Profile | null }) {
     else set({ otherAllergies: [...new Set([...p.otherAllergies, w])] });
   };
 
-  // 전에 상담 안내만 받아 알레르기를 답하지 않은 사람은 알레르기부터 이어서 받는다.
-  function afterHealth(now: Profile) {
-    if (edit && allergyDone) return done(now);
-    go(2);
-  }
-
   function next() {
     if (step === 1) {
-      if (adult === null) return setError("만 18세 이상인지 골라 주세요");
-      if (adult && !health.length && !noHealth) return setError("해당하는 것을 고르거나 '해당하는 것이 없어요'를 눌러 주세요");
-      const mode: Mode = !adult || health.some((h) => STOP.includes(h)) ? "stop" : health.length ? "pick" : "auto";
-      const now = { ...p, mode };
-      setP(now); setHealthDone(true);
-      if (mode === "stop") saveProfile(now);
-      if (mode !== "auto") return router.push(`/setup?step=1&blocked=1${edit ? "&edit=1" : ""}`);
-      return afterHealth(now);
+      if (avoid.trim()) return setError("적던 음식이 있어요. '넣기'를 누르거나 지워 주세요");
+      if (!p.care.length && !balanced) return setError("하나 이상 골라 주세요. 없으면 '골고루 먹고 싶어요'를 눌러 주세요");
+      if (edit) return done(p);
+      setCareDone(true);
+      return go(2);
     }
     if (step === 2) {
       if (other.trim()) return setError("적던 재료가 있어요. '넣기'를 누르거나 지워 주세요");
@@ -92,24 +75,7 @@ function Steps({ saved }: { saved: Profile | null }) {
     done(p);
   }
 
-  if (blocked) return (
-    <div className="setup narrow">
-      <div className="setup-top"><Logo /></div>
-      <h1 ref={top} tabIndex={-1}>{p.mode === "pick" ? "메뉴를 직접 골라 담게 도와드릴게요" : "자동 식단은 만들지 않을게요"}</h1>
-      <section className="panel blocked">
-        <BlockedText />
-        {p.mode === "pick" && <p>대신 알레르기와 취향에 맞는 메뉴를 보여 드려요. 여러 식품군이 든 메뉴부터 보고 끼니마다 직접 고르면 돼요.</p>}
-      </section>
-      <div className="setup-foot">
-        <button className="btn" onClick={() => router.push(`/setup?step=1${edit ? "&edit=1" : ""}`)}>답 고치기</button>
-        {p.mode === "pick"
-          ? <button className="btn main" onClick={() => afterHealth(p)}>계속하기</button>
-          : <button className="btn main" onClick={() => router.replace("/")}>확인했어요</button>}
-      </div>
-    </div>
-  );
-
-  const titles = ["먼저 건강을 확인할게요", "알레르기가 있나요?", "취향을 알려 주세요", "준비됐어요"];
+  const titles = ["어떤 식사 관리가 필요하세요?", "알레르기가 있나요?", "취향을 알려 주세요", "준비됐어요"];
   return (
     <div className="setup narrow">
       <div className="setup-top">
@@ -120,26 +86,31 @@ function Steps({ saved }: { saved: Profile | null }) {
       <h1 ref={top} tabIndex={-1}>{titles[step - 1]}</h1>
 
       {step === 1 && <>
-        <p className="lead">끼니맵은 건강한 성인의 식사 계획을 돕는 서비스예요. 진단이나 치료를 대신하지 않아요.</p>
+        <p className="lead">여러 개 골라도 돼요. 고른 목적에 맞춰 일주일 식단을 짜 드려요.</p>
         <fieldset>
-          <legend>만 18세 이상인가요?</legend>
-          <div className="chips">
-            <button className={"chip" + (adult === true ? " on" : "")} aria-pressed={adult === true} onClick={() => { setAdult(true); setError(""); }}>네</button>
-            <button className={"chip" + (adult === false ? " on" : "")} aria-pressed={adult === false} onClick={() => { setAdult(false); setError(""); }}>아니요</button>
-          </div>
-        </fieldset>
-        <fieldset>
-          <legend>해당하는 것을 모두 골라 주세요</legend>
+          <legend className="sr">식사 관리 목적</legend>
           <div className="rows">
-            {HEALTH.map((t, i) => (
-              <label key={t}><input type="checkbox" checked={health.includes(i)}
-                onChange={() => { setHealth(toggle(health, i)); setNoHealth(false); setError(""); }} />{t}</label>
+            {CARES.map((c) => (
+              <label key={c.id}><input type="checkbox" checked={p.care.includes(c.id)}
+                onChange={() => { set({ care: CARES.map((x) => x.id).filter((x) => toggle(p.care, c.id).includes(x)) }); setBalanced(false); }} />
+                <span><b>{c.name}</b><small>{c.who}</small></span></label>
             ))}
-            <label><input type="checkbox" checked={noHealth}
-              onChange={(e) => { setNoHealth(e.target.checked); if (e.target.checked) setHealth([]); setError(""); }} />해당하는 것이 없어요</label>
+            <label><input type="checkbox" checked={balanced} onChange={(e) => { setBalanced(e.target.checked); if (e.target.checked) set({ care: [] }); }} />
+              <span><b>골고루 먹고 싶어요</b><small>특별히 관리하는 것이 없어요</small></span></label>
           </div>
         </fieldset>
-        <p className="hint">무엇을 골랐는지는 저장하지 않아요. 어떤 방식으로 도울지만 이 기기에 남겨요.</p>
+        {p.care.length > 0 && <>
+          <WordInput label="병원에서 피하라고 한 음식" hint="예: 바나나, 된장" value={p.clinicAvoid} text={avoid} setText={(t) => { setAvoid(t); setError(""); }}
+            onAdd={(w) => set({ clinicAvoid: [...new Set([...p.clinicAvoid, w])] })} onRemove={(w) => set({ clinicAvoid: p.clinicAvoid.filter((x) => x !== w) })} />
+          <div className="words"><label htmlFor="memo">병원에서 들은 말 적어 두기 (선택)</label>
+            <textarea id="memo" rows={2} maxLength={300} value={p.memo} placeholder="예: 나트륨 하루 2,000mg, 다음 진료 1월 12일" onChange={(e) => set({ memo: e.target.value })} /></div>
+        </>}
+        <fieldset>
+          <legend>숫자 없이 편하게 보고 싶다면</legend>
+          <div className="rows"><label><input type="checkbox" checked={p.quiet} onChange={(e) => set({ quiet: e.target.checked })} />
+            <span><b>열량 숫자와 줄이라는 말을 숨겨요</b><small>18세 미만이거나 식사·체중 문제로 치료나 상담을 받고 있다면 켜 주세요</small></span></label></div>
+        </fieldset>
+        <p className="hint">적은 내용은 이 기기에만 저장돼요. 마이에서 언제든 지울 수 있어요. 끼니맵은 진단이나 치료를 대신하지 않아요.</p>
       </>}
 
       {step === 2 && <>
@@ -193,12 +164,12 @@ function Steps({ saved }: { saved: Profile | null }) {
           options={[1, 2, 3, 4, 5, 6].map((n) => [n, `${n}명`])} />
         <Pick legend="일주일 식비" value={p.budget} onPick={(budget) => set({ budget })}
           options={[[0, "정하지 않음"], [50000, "5만 원"], [100000, "10만 원"], [150000, "15만 원"]]} />
-        <p className="hint">사람 수와 식비는 5단계 장보기 목록부터 쓰여요.</p>
+        <p className="hint">{p.care.includes("sugar") && p.slots.filter((x) => x !== "snack").length < 3 && <><b>혈당을 관리한다면 아침, 점심, 저녁을 거르지 않는 것이 좋아요.</b><br /></>}사람 수와 식비는 5단계 장보기 목록부터 쓰여요.</p>
       </>}
 
       {step === 4 && <>
-        <p className="lead">{p.mode === "pick" ? "이제 끼니마다 메뉴를 골라 담아 보세요." : "고른 내용으로 이번 주 식단을 만들었어요."}</p>
-        {p.mode === "pick" && <PickNote />}
+        <p className="lead">고른 내용으로 이번 주 식단을 짰어요. 마음에 안 드는 끼니는 바로 바꿀 수 있어요.</p>
+        <CareNote p={p} />
         <section className="panel"><Review profile={p} /></section>
       </>}
 
@@ -208,7 +179,7 @@ function Steps({ saved }: { saved: Profile | null }) {
         {!edit && step === 3 && <button className="btn" onClick={() => {
           setDislike(""); setP((o) => ({ ...o, dislikes: [], slots: EMPTY.slots, people: 1, maxMinutes: 0, budget: 0 })); go(4);
         }}>건너뛰기</button>}
-        <button className="btn main" onClick={next}>{edit ? "저장" : step === 4 ? (p.mode === "pick" ? "메뉴 고르러 가기" : "식단 보기") : "다음"}</button>
+        <button className="btn main" onClick={next}>{edit ? "저장" : step === 4 ? "식단 보기" : "다음"}</button>
       </div>
     </div>
   );

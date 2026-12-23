@@ -7,7 +7,7 @@ import { dayPlan, groupsOf, weekPlan } from "@/lib/plan";
 import type { Slot } from "@/lib/menus";
 import type { Profile } from "@/lib/profile";
 import { useEaten, useFlag, usePicks } from "@/lib/store";
-import { Blocked, PickNote } from "./Blocked";
+import { CareNote, Guides, Why } from "./Care";
 import { DemoBar, Gate } from "./Gate";
 import { Icon } from "./icons";
 import { Plate } from "./Plate";
@@ -17,22 +17,23 @@ const slotName = (id: Slot) => SLOTS.find((s) => s.id === id)!.name;
 type Props = { today: string; now: Slot; start: string };
 
 export function Today(props: Props) {
-  return <Gate>{(p, demo) => (p.mode !== "stop" ? <Body {...props} profile={p} demo={demo} /> : <Blocked title="오늘의 끼니" />)}</Gate>;
+  return <Gate>{(p, demo) => <Body {...props} profile={p} demo={demo} />}</Gate>;
 }
 
 function Body({ today, now, start, profile, demo }: Props & { profile: Profile; demo: boolean }) {
   const [day, setDay] = useState(start);
   const [picks] = usePicks();
-  const picking = profile.mode === "pick";
   const pickHref = (slot: Slot) => `/pick?date=${day}&slot=${slot}`;
   const [eaten, toggle] = useEaten();
-  const [hideKcal] = useFlag("hideKcal");
+  const [flag] = useFlag("hideKcal");
+  const hideKcal = flag || profile.quiet;
   const plan = dayPlan(day, profile, picks);
   const have = groupsOf(plan);
   const isToday = day === today;
   const ateOn = (date: string) => profile.slots.filter((s) => eaten.has(`${date}:${s}`)).length;
 
   return (
+    <>
     <div className="today">
       <header className="page-head">
         <div>
@@ -42,7 +43,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
         {!isToday && <button className="btn small" onClick={() => setDay(today)}>오늘로</button>}
       </header>
 
-      {(demo || picking) && <div className="top-note">{demo ? <DemoBar /> : <PickNote />}</div>}
+      <div className="top-note">{demo ? <DemoBar /> : <CareNote p={profile} />}</div>
 
       <section className="days" aria-label="이번 주 날짜 고르기">
         {weekPlan(today, profile).map((d, i) => {
@@ -61,13 +62,6 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
         {plan.meals.map((meal) => {
           const name = slotName(meal.slot), key = `${day}:${meal.slot}`, done = eaten.has(key);
           const current = isToday && meal.slot === now;
-          if (!meal.menu && picking) return (
-            <article key={meal.slot} className={"meal empty" + (current ? " current" : "")}>
-              <p className="slot">{name}{current && <em>지금 끼니</em>}</p>
-              <h2>아직 고르지 않았어요</h2>
-              <Link className="btn pick-btn" href={pickHref(meal.slot)}>{name} 메뉴 고르기</Link>
-            </article>
-          );
           if (!meal.menu) return (
             <article key={meal.slot} className="meal empty">
               <p className="slot">{name}</p>
@@ -76,7 +70,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
               <Link className="link" href="/setup?step=3&edit=1">취향 바꾸기</Link>
             </article>
           );
-          const { menu, verdict } = meal;
+          const { menu, verdict, fit } = meal;
           return (
             <article key={meal.slot} className={"meal" + (current ? " current" : "") + (done ? " done" : "")}>
               <div className="meal-top">
@@ -89,16 +83,13 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
                   </p>
                 </div>
               </div>
+              <Why fit={fit} quiet={profile.quiet} />
               {verdict.status === "check" && (
                 <p className="check-note"><Icon name="alert" size={18} /><span><b>성분 확인 필요</b> 포장지에서 살펴보세요: {verdict.why.join(" · ")}</span></p>
               )}
               <div className="meal-foot">
-                <details>
-                  <summary>재료 {menu.ingredients.length}가지</summary>
-                  <p>{menu.ingredients.join(", ")}</p>
-                  {menu.seasonings.length > 0 && <p><b>양념</b> {menu.seasonings.join(", ")}</p>}
-                </details>
-                {picking && <Link className="link" href={pickHref(meal.slot)}>바꾸기</Link>}
+                <Link className="link" href={`/menu/${menu.id}`}>만드는 법</Link>
+                {!demo && <Link className="link" href={pickHref(meal.slot)}>바꾸기</Link>}
                 {demo ? null : day <= today
                   ? <button className="eat" aria-pressed={done} onClick={() => toggle(key)}
                       aria-label={`${name} 먹었어요`}><Icon name="check" size={18} />먹었어요</button>
@@ -120,5 +111,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
         </ul>
       </section>
     </div>
+    <Guides p={profile} />
+    </>
   );
 }

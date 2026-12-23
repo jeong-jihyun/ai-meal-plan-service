@@ -6,7 +6,7 @@ import { Logo } from "@/components/icons";
 
 export const metadata: Metadata = {
   title: { default: "끼니맵", template: "%s | 끼니맵" },
-  description: "취향과 알레르기를 반영해 일주일 식단과 장보기 목록을 정리해 주는 서비스",
+  description: "혈당·혈압 관리와 알레르기에 맞춰 일주일 식단을 짜 주는 서비스",
 };
 export const viewport: Viewport = { themeColor: "#FFFCFA", viewportFit: "cover", width: "device-width", initialScale: 1 };
 
@@ -18,7 +18,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <div className="shell">
           <div className="mobile-top"><Logo /></div>
           <main>{children}</main>
-          <footer>지금 보이는 메뉴와 영양 수치는 예시 추정치예요. 끼니맵은 식사 계획을 돕는 서비스이며 의료 조언이 아니에요.</footer>
+          <footer>지금 보이는 메뉴와 영양 수치는 예시 추정치예요. 끼니맵은 식사 계획을 도와요. 진단이나 치료를 대신하지 않아요.</footer>
         </div>
       </body>
     </html>

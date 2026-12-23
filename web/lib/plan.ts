@@ -1,35 +1,39 @@
 import { MENUS, GROUPS } from "./menus.ts";
 import type { Menu, Slot, Group } from "./menus.ts";
 import { addDays, weekNumber, weekStart, weekdayIndex } from "./date.ts";
+import { fit } from "./care.ts";
+import type { Fit } from "./care.ts";
 import { judge } from "./profile.ts";
 import type { Profile, Verdict } from "./profile.ts";
 
-export type Meal = { slot: Slot; menu: Menu; verdict: Verdict } | { slot: Slot; menu: null };
-/** 직접 고른 메뉴. 키는 "날짜:끼니", 값은 메뉴 번호 */
+export type Meal = { slot: Slot; menu: Menu; verdict: Verdict; fit: Fit } | { slot: Slot; menu: null };
+/** 직접 바꾼 메뉴. 키는 "날짜:끼니", 값은 메뉴 번호 */
 export type Picks = Record<string, string>;
 export type DayPlan = { date: string; meals: Meal[] };
 
+/** 고를 수 있는 메뉴를 관리 목적에 잘 맞는 순서로. 뺄 메뉴는 없앤다. */
+export function choices(slot: Slot, p: Profile) {
+  return MENUS.filter((m) => m.slot === slot).map((menu) => ({ menu, verdict: judge(menu, p), fit: fit(menu, p.care) }))
+    .filter((x) => x.verdict.status !== "out")
+    .sort((a, b) => b.fit.score - a.fit.score);
+}
+/** 초안에 쓸 메뉴: 점수가 0 이상인 것. 4개보다 적으면 다음으로 나은 것을 더한다. */
+function pool(slot: Slot, p: Profile) {
+  const all = choices(slot, p), good = all.filter((x) => x.fit.score >= 0);
+  return (good.length >= 4 ? good : all.slice(0, 4)).sort((a, b) => MENUS.indexOf(a.menu) - MENUS.indexOf(b.menu));
+}
 /**
- * 같은 주·같은 설정이면 늘 같은 결과. 한 주에 같은 메뉴는 2번까지.
- * 맞는 메뉴가 4개보다 적으면 억지로 채우지 않고 빈 끼니(menu: null)로 둔다.
+ * 누구에게나 초안을 만든다. 같은 주·같은 설정이면 늘 같은 결과, 한 주에 같은 메뉴는 2번까지.
+ * 맞는 메뉴가 4개보다 적으면 억지로 채우지 않고 빈 끼니(menu: null)로 둔다. 직접 바꾼 메뉴가 먼저다.
  */
 export function dayPlan(date: string, p: Profile, picks: Picks = {}): DayPlan {
-  if (p.mode === "stop") return { date, meals: [] };
-  if (p.mode === "pick") return {
-    date,
-    meals: p.slots.map((slot) => {
-      const menu = MENUS.find((m) => m.slot === slot && m.id === picks[`${date}:${slot}`]);
-      const verdict = menu && judge(menu, p); // 고른 뒤 알레르기를 바꿨을 수 있어 다시 살핀다
-      return menu && verdict && verdict.status !== "out" ? { slot, menu, verdict } : { slot, menu: null };
-    }),
-  };
   const week = weekNumber(date), day = weekdayIndex(date);
   return {
     date,
     meals: p.slots.map((slot, i) => {
-      const pool = MENUS.filter((x) => x.slot === slot).map((menu) => ({ menu, verdict: judge(menu, p) }))
-        .filter((x) => x.verdict.status !== "out");
-      const pick = pool[(week * 2 + day + i) % Math.max(pool.length, 4)];
+      const mine = choices(slot, p).find((x) => x.menu.id === picks[`${date}:${slot}`]);
+      if (mine) return { slot, ...mine };
+      const list = pool(slot, p), pick = list[(week * 2 + day + i) % Math.max(list.length, 4)];
       return pick ? { slot, ...pick } : { slot, menu: null };
     }),
   };
@@ -53,21 +57,4 @@ export function currentSlot(hour: number): Slot {
   if (hour < 15) return "lunch";
   if (hour < 17) return "snack";
   return "dinner";
-}
-
-const WHOLE = ["현미", "잡곡", "통밀식빵", "오트밀", "메밀면"];
-const FISH_BEAN = ["고등어", "연어", "오징어", "두부", "콩나물", "두유"];
-/** 메뉴의 좋은 점. 병이나 약에 맞춘 판단이 아니라 재료만 보고 붙인다. */
-export function goodPoints(menu: Menu): string[] {
-  const has = (list: string[]) => menu.ingredients.some((i) => list.includes(i));
-  return [
-    menu.groups.includes("veg") && "채소", has(WHOLE) && "통곡물", has(FISH_BEAN) && "생선·콩",
-    menu.groups.includes("fruit") && "과일", menu.groups.includes("dairy") && "유제품",
-  ].filter((x): x is string => !!x);
-}
-/** 고를 수 있는 메뉴: 뺄 메뉴는 숨기고, 성분이 맞는 것 → 좋은 점이 많은 것 순서 */
-export function choices(slot: Slot, p: Profile) {
-  return MENUS.filter((m) => m.slot === slot).map((menu) => ({ menu, verdict: judge(menu, p), good: goodPoints(menu) }))
-    .filter((x) => x.verdict.status !== "out")
-    .sort((a, b) => Number(a.verdict.status === "check") - Number(b.verdict.status === "check") || b.good.length - a.good.length);
 }

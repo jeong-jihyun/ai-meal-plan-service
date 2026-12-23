@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { careById } from "@/lib/care";
 import { allergenName } from "@/lib/allergens";
 import { SLOTS } from "@/lib/menus";
 import type { Profile } from "@/lib/profile";
@@ -10,12 +11,6 @@ import { KcalSwitch } from "./KcalSwitch";
 import { Review } from "./Review";
 
 export const My = () => <Gate>{(p, demo) => <Body p={p} demo={demo} />}</Gate>;
-
-const MODE = {
-  auto: "식단을 자동으로 만들고 있어요",
-  pick: "메뉴를 보고 직접 고르고 있어요. 피해야 할 음식은 의사·약사에게 확인해 주세요.",
-  stop: "식단을 만들지 않아요. 의사·영양사와 먼저 상의해 주세요.",
-};
 
 function Body({ p, demo }: { p: Profile; demo: boolean }) {
   const [ask, setAsk] = useState(false);
@@ -38,11 +33,13 @@ function Body({ p, demo }: { p: Profile; demo: boolean }) {
     <div className="narrow">
       <header className="page-head"><h1>마이</h1></header>
       <section className="panel">
-        <div className="panel-head"><h2>건강 확인</h2><Link className="link" href="/setup?step=1&edit=1">다시 답하기</Link></div>
-        <p>{MODE[p.mode]}</p>
+        <div className="panel-head"><h2>식사 관리</h2><Link className="link" href="/setup?step=1&edit=1">바꾸기</Link></div>
+        <p>{p.care.map((c) => careById(c)!.name).join(", ") || "골고루 먹기"}</p>
+        {p.quiet && <p className="muted">숫자와 줄이라는 말은 보이지 않게 했어요.</p>}
+        {p.clinicAvoid.length > 0 && <p className="muted">병원에서 피하라고 한 음식: {p.clinicAvoid.join(", ")}</p>}
+        {p.memo && <p className="memo">{p.memo}</p>}
       </section>
-      {p.mode !== "stop" && <>
-        <section className="panel">
+              <section className="panel">
           <div className="panel-head"><h2>알레르기</h2><Link className="link" href="/setup?step=2&edit=1">바꾸기</Link></div>
           <p>{allergy.join(", ") || "없음"}</p>
         </section>
@@ -51,8 +48,7 @@ function Body({ p, demo }: { p: Profile; demo: boolean }) {
           <dl className="kv">{taste.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         </section>
         <section className="panel"><h2>내가 볼 수 있는 메뉴</h2><Review profile={p} /></section>
-      </>}
-      <section className="panel"><h2>화면 설정</h2><KcalSwitch /></section>
+      {!p.quiet && <section className="panel"><h2>화면 설정</h2><KcalSwitch /></section>}
       <section className="panel">
         <h2>내 기록 지우기</h2>
         <p className="muted">설정과 먹은 끼니 기록은 이 기기에만 있어요.</p>

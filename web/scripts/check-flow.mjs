@@ -10,18 +10,17 @@ p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() 
 const btn = (name) => p.getByRole("button", { name, exact: true });
 const title = (name) => p.getByRole("heading", { level: 1, name }).waitFor().then(() => true, () => false);
 const says = (t) => p.locator(".error").filter({ hasText: t }).waitFor().then(() => true, () => false);
-const HEALTH = "먼저 건강을 확인할게요", ALLERGY = "알레르기가 있나요?", TASTE = "취향을 알려 주세요";
+const CARE = "어떤 식사 관리가 필요하세요?", ALLERGY = "알레르기가 있나요?", TASTE = "취향을 알려 주세요";
 
 // 1. 처음 설정
 await p.goto(base); await p.locator(".demo").waitFor();
 ok("처음 오면 예시 식단이 보임", (await p.locator(".meal").count()) === 4 && (await p.locator(".eat").count()) === 0);
 await p.getByRole("link", { name: "내 식단 만들기" }).click();
-ok("내 식단 만들기 → 설정", await title(HEALTH));
-await btn("다음").click(); ok("답하지 않으면 넘어가지 않음", await says("18세"));
-await btn("네").click(); await btn("다음").click(); ok("건강 항목도 꼭 답함", await says("해당하는"));
-await p.getByLabel("해당하는 것이 없어요").check(); await btn("다음").click();
-ok("알레르기 단계", await title(ALLERGY));
-await btn("다음").click(); ok("알레르기도 꼭 답함", await says("알레르기를"));
+ok("내 식단 만들기 → 설정", await title(CARE));
+await btn("다음").click(); ok("고르지 않으면 안내", await says("하나 이상"));
+await p.getByLabel("혈압 관리").check(); await btn("다음").click();
+ok("혈압을 골라도 막히지 않고 알레르기 단계로", await title(ALLERGY));
+await btn("다음").click(); ok("알레르기는 꼭 답함", await says("알레르기를"));
 await btn("새우").click();
 const other = p.getByLabel("목록에 없는 재료");
 await other.fill("계란"); await btn("다음").click(); ok("적다 만 재료가 있으면 알려 줌", await says("적던"));
@@ -37,8 +36,8 @@ ok("뺀 메뉴와 이유", why.includes("달걀") && why.includes("버섯"));
 await btn("식단 보기").click(); await p.locator(".meal").first().waitFor();
 await p.goto(base + "/week"); await p.locator(".week").waitFor();
 let text = await p.locator(".week").innerText(); await btn("다음 주").click(); text += await p.locator(".week").innerText();
-ok("식단에 달걀 메뉴 없음", !text.includes("달걀"));
-ok("확인 필요 표시", text.includes("성분 확인 필요"));
+ok("식단에 달걀·버섯 메뉴 없음", !text.includes("달걀") && !text.includes("버섯"));
+ok("혈압 초안에 국·찌개·김치 없음", !/찌개|미역국|곰탕|전골|김치|깍두기/.test(text));
 
 // 2. 오늘
 const today = async () => { await p.goto(base); await p.locator(".meal").first().waitFor(); };
@@ -54,43 +53,42 @@ if (!(await last.getAttribute("aria-label")).includes("오늘")) {
 
 // 3. 마이에서 바꾸기
 const my = async () => { await p.goto(base + "/my"); await title("마이"); };
-await my(); await p.getByRole("link", { name: "바꾸기" }).nth(1).click(); await title(TASTE);
+await my(); await p.getByRole("link", { name: "바꾸기" }).nth(2).click(); await title(TASTE);
 await btn("간식").click(); await btn("저장").click(); await title("마이");
 ok("끼니 바꾸기 저장", !(await p.locator(".kv").innerText()).includes("간식"));
 await today(); ok("오늘 화면에서 간식이 빠짐", (await p.locator(".meal").count()) === 3);
 await my(); await p.getByRole("switch").click(); await today();
 ok("숫자 숨기기", !(await p.locator(".meals").innerText()).includes("kcal"));
 
-// 4. 약을 먹는 사람: 막지 않고 직접 고르기
-await my(); await p.getByRole("link", { name: "다시 답하기" }).click(); await title(HEALTH);
-await btn("네").click(); await p.getByLabel("꾸준히 먹는 약이 있어요").check(); await btn("저장").click();
-ok("직접 고르기 안내", await title("메뉴를 직접 골라 담게 도와드릴게요"));
-await btn("계속하기").click(); await title("마이"); await p.goto(base); await p.locator(".meal").first().waitFor();
-ok("첫 페이지가 열리고 빈 끼니가 보임", (await p.locator(".pick-btn").count()) === 3);
-ok("의사·약사 확인 안내", (await p.locator(".check-note").first().innerText()).includes("약사"));
-await p.getByRole("link", { name: "점심 메뉴 고르기" }).click(); await title("점심 고르기");
-const list = await p.locator(".picks").innerText();
-ok("고를 메뉴에 달걀·버섯 없음", !list.includes("달걀말이") && !list.includes("버섯") && !list.includes("비빔밥"));
-await p.locator(".picks button").first().click(); await title("오늘의 끼니");
-ok("고른 메뉴가 담김", (await p.locator(".pick-btn").count()) === 2);
-await p.reload(); await p.locator(".meal").first().waitFor();
-ok("새로고침해도 고른 메뉴 유지", (await p.locator(".pick-btn").count()) === 2);
-await p.locator(".days button").nth(6).click(); await p.getByRole("link", { name: "저녁 메뉴 고르기" }).click(); await p.locator(".picks button").first().click();
-ok("다른 날에 고르면 그날로 돌아옴", await p.locator(".days button").nth(6).and(p.locator("[aria-pressed=true]")).waitFor().then(() => true, () => false));
-ok("어떤 항목인지 저장하지 않음", !(await p.evaluate(() => JSON.stringify(localStorage))).includes("약"));
-await my(); await p.getByRole("link", { name: "다시 답하기" }).click(); await title(HEALTH);
-await btn("네").click(); await p.getByLabel("임신 중이거나 수유 중이에요").check(); await btn("저장").click();
-ok("임신·수유는 상담 안내", await title("자동 식단은 만들지 않을게요"));
-await btn("확인했어요").click(); await p.getByRole("link", { name: "건강 확인 다시 답하기" }).click(); await title(HEALTH);
-await btn("네").click(); await p.getByLabel("해당하는 것이 없어요").check(); await btn("저장").click(); await title(ALLERGY);
-ok("다시 열 때 알레르기 이어서 확인, 전에 고른 것 유지", (await btn("새우").getAttribute("aria-pressed")) === "true");
+// 4. 바꾸기, 메뉴 상세, 길잡이
+await p.goto(base); await p.locator(".meal").first().waitFor();
+ok("관리 목적 안내가 보임", (await p.locator(".care-note").innerText()).includes("혈압"));
+await p.locator(".days button").nth(6).click(); await p.locator(".meal").nth(2).getByRole("link", { name: "바꾸기" }).click(); await title("저녁 바꾸기");
+const row = p.locator(".picks button[aria-pressed=false]").last(), name = await row.locator("b").first().innerText(); await row.click();
+await p.locator(".meal").nth(2).filter({ hasText: name }).waitFor(); ok("다른 날 메뉴를 바꾸면 그날로 돌아와 반영", (await p.locator(".days button").nth(6).getAttribute("aria-pressed")) === "true");
+await p.reload(); await p.locator(".meal").nth(2).filter({ hasText: name }).waitFor(); ok("새로고침해도 바꾼 메뉴 유지", true);
+await p.locator(".meal").first().getByRole("link", { name: "만드는 법" }).click(); await p.locator(".steps li").first().waitFor();
+ok("만드는 법과 재료", (await p.locator(".steps li").count()) >= 2);
+await p.getByRole("button", { name: "뒤로" }).click(); await title("의 끼니");
+await p.locator(".guides a").first().click();
+ok("내 관리 목적의 길잡이가 먼저, 출처 표시", (await title("혈압 관리")) && (await p.locator(".source a").count()) > 0);
 
-// 5. 지우기, 18세 미만
-await btn("다음").click(); await title(TASTE); await btn("건너뛰기").click(); await btn("식단 보기").click(); await p.locator(".meal").first().waitFor();
-await my(); await btn("기록 지우기").click(); await btn("모두 지우기").click();
-await p.locator(".demo").waitFor(); ok("지우면 예시 상태로", true);
+// 5. 누구도 막히지 않음
+for (const c of ["혈당 관리", "콜레스테롤 관리", "콩팥 관리", "임신·수유"]) {
+  await my(); await p.getByRole("link", { name: "바꾸기" }).first().click(); await title(CARE);
+  for (const box of await p.locator(".rows input:checked").all()) await box.uncheck();
+  await p.getByLabel(c).check(); await btn("저장").click(); await title("마이");
+  await p.goto(base); await p.locator(".meal").first().waitFor();
+  ok(`${c}: 첫 페이지에 식단이 나옴`, (await p.locator(".meal:not(.empty)").count()) === 3);
+}
+await my(); await p.getByRole("link", { name: "바꾸기" }).first().click(); await title(CARE);
+await p.getByLabel("병원에서 피하라고 한 음식").fill("두부"); await btn("넣기").click(); await p.getByLabel("열량 숫자와 줄이라는 말을 숨겨요").check(); await btn("저장").click(); await title("마이");
+await p.goto(base + "/week"); await p.locator(".week").waitFor(); text = await p.locator(".week").innerText();
+ok("병원에서 피하라고 한 음식이 빠짐", !text.includes("두부"));
+ok("숫자 숨기기를 켜면 열량이 안 보임", !text.includes("kcal"));
+
+// 6. 지우기
+await my(); await btn("기록 지우기").click(); await btn("모두 지우기").click(); await p.locator(".demo").waitFor(); ok("지우면 예시 상태로", true);
 ok("기기에 남은 기록 없음", (await p.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("mealmap:")).length)) === 0);
-await p.goto(base + "/setup"); await title(HEALTH); await btn("아니요").click(); await btn("다음").click();
-ok("18세 미만은 자동 식단 없음", await title("자동 식단은 만들지 않을게요"));
 ok("화면 오류 없음 " + errs.join("|"), errs.length === 0);
 await b.close(); process.exit(bad ? 1 : 0);

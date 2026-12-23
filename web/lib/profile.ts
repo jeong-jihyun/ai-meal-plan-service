@@ -1,24 +1,25 @@
 import { ALLERGENS, INGREDIENTS, allergenName } from "./allergens.ts";
 import type { AllergenId } from "./allergens.ts";
+import { careById } from "./care.ts";
+import type { CareId } from "./care.ts";
 import { SLOTS } from "./menus.ts";
 import type { Menu, Slot } from "./menus.ts";
 
 /**
- * 건강 답변은 항목별로 남기지 않고 방식(mode)만 저장한다.
- * auto = 식단 자동 구성, pick = 메뉴를 보고 직접 고르기(질환·약), stop = 상담 안내만(18세 미만·임신/수유·식사 문제 치료)
+ * 관리 목적(care)은 식단을 맞추는 데 필요해서 저장한다. 이 기기에만 두고 서버나 AI로 보내지 않는다.
+ * quiet = 열량 숫자와 "줄여 보세요" 같은 말을 보이지 않는다(18세 미만, 식사 문제로 치료·상담 중).
  */
-export type Mode = "auto" | "pick" | "stop";
 export type Profile = {
-  v: 2; mode: Mode;
+  v: 3; care: CareId[]; quiet: boolean;
+  /** 병원에서 피하라고 한 음식과 메모 */
+  clinicAvoid: string[]; memo: string;
   allergens: AllergenId[]; otherAllergies: string[]; dislikes: string[];
   slots: Slot[]; people: number; maxMinutes: number; budget: number;
 };
 export const EMPTY: Profile = {
-  v: 2, mode: "stop", allergens: [], otherAllergies: [], dislikes: [],
+  v: 3, care: [], quiet: false, clinicAvoid: [], memo: "", allergens: [], otherAllergies: [], dislikes: [],
   slots: SLOTS.map((s) => s.id), people: 1, maxMinutes: 0, budget: 0,
 };
-/** 설정 전에 보여 주는 예시 식단용 */
-export const DEMO: Profile = { ...EMPTY, mode: "auto" };
 export const MAX_WORDS = 20;
 
 const words = (x: unknown) => Array.isArray(x)
@@ -29,13 +30,15 @@ const num = (x: unknown, ok: number[], or: number) => (typeof x === "number" && 
 export function parseProfile(raw: string | null): Profile | null {
   try {
     const p = JSON.parse(raw ?? "null");
-    // 예전 저장값(v1): 자동 식단이던 사람만 이어 쓰고, 멈춤이던 사람은 설정을 다시 받는다.
-    const mode: Mode | undefined = p?.v === 1 ? (p.autoPlan === true ? "auto" : undefined) : ["auto", "pick", "stop"].includes(p?.mode) ? p.mode : undefined;
-    if (!mode || !Array.isArray(p.allergens)) return null;
+    // 예전 저장값(v1·v2)은 자동 식단이던 것만 이어 쓰고, 나머지는 설정을 다시 받는다.
+    const old = (p?.v === 1 && p.autoPlan === true) || (p?.v === 2 && p.mode === "auto");
+    if (!p || (p.v !== 3 && !old) || !Array.isArray(p.allergens)) return null;
+    if (p.v === 3 && (!Array.isArray(p.care) || !p.care.every((c: string) => careById(c)))) return null;
     if (!p.allergens.every((a: unknown) => ALLERGENS.some((x) => x.id === a))) return null;
     const slots = SLOTS.map((s) => s.id).filter((s) => Array.isArray(p.slots) && p.slots.includes(s));
     return {
-      v: 2, mode, allergens: p.allergens, otherAllergies: words(p.otherAllergies), dislikes: words(p.dislikes),
+      v: 3, care: old ? [] : p.care, quiet: p.quiet === true, clinicAvoid: words(p.clinicAvoid), memo: typeof p.memo === "string" ? p.memo.slice(0, 300) : "",
+      allergens: p.allergens, otherAllergies: words(p.otherAllergies), dislikes: words(p.dislikes),
       slots: slots.length ? slots : EMPTY.slots, people: num(p.people, [1, 2, 3, 4, 5, 6], 1),
       maxMinutes: num(p.maxMinutes, [0, 15, 20], 0), budget: num(p.budget, [0, 50000, 100000, 150000], 0),
     };
@@ -57,18 +60,20 @@ const inside = (item: string, names: string[]) => {
 export function judge(menu: Menu, p: Profile): Verdict {
   const items = [...menu.ingredients, ...menu.seasonings];
   const out: string[] = [], check: string[] = [];
+  if (p.care.includes("pregnancy") && menu.marks.includes("raw")) out.push("익히지 않은 재료");
   for (const item of items) {
     const info = INGREDIENTS[item];
     const hit = p.allergens.filter((a) => info?.has?.includes(a)).map(allergenName);
     const own = p.otherAllergies.filter((w) => has(item, w));
     if (hit.length || own.length) { out.push(inside(item, [...hit, ...own])); continue; }
+    if (p.clinicAvoid.some((w) => has(item, w))) { out.push(`병원에서 피하라고 한 ${item}`); continue; }
     if (p.dislikes.some((w) => dislikes(item, w))) { out.push(`싫어하는 재료 ${item}`); continue; }
     const may = p.allergens.filter((a) => info?.may?.includes(a)).map(allergenName);
     if (p.otherAllergies.length && info?.mixed) may.push(...p.otherAllergies);
     if (!info && (p.allergens.length || p.otherAllergies.length)) may.push("모르는 성분");
     if (may.length) check.push(inside(item, may));
   }
-  for (const w of [...p.otherAllergies, ...p.dislikes.filter((x) => x.length > 1)])
+  for (const w of [...p.otherAllergies, ...p.clinicAvoid, ...p.dislikes.filter((x) => x.length > 1)])
     if (!out.length && has(menu.name, w)) out.push(w);
   if (!out.length && p.maxMinutes && menu.minutes > p.maxMinutes) out.push(`조리 ${menu.minutes}분`);
   if (out.length) return { status: "out", why: out };
