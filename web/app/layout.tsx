@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: { default: "끼니맵", template: "%s | 끼니맵" },
   description: "취향과 알레르기를 반영해 일주일 식단과 장보기 목록을 정리해 주는 서비스",
 };
-export const viewport: Viewport = { themeColor: "#FAFDFC", viewportFit: "cover", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#FFFCFA", viewportFit: "cover", width: "device-width", initialScale: 1 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
