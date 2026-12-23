@@ -101,6 +101,16 @@ ok("바라는 식사에 답하면 첫 페이지로 돌아오고 권유가 사라
 await p.goto(base + "/my"); await p.getByText("바라는 식사", { exact: true }).waitFor(); ok("마이에 바라는 식사 표시", (await p.locator("main").innerText()).includes("두부·콩"));
 await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("mealmap:profile")); v.quiet = true; localStorage.setItem("mealmap:profile", JSON.stringify(v)); });
 
+// 장보기
+await p.goto(base + "/shop"); await p.getByRole("button", { name: "다음 주" }).click(); await p.locator(".goods").first().waitFor();
+const sum = () => p.locator(".shop-sum b").innerText(), first = p.locator(".aisle .good input").first(), item = (await first.getAttribute("aria-label")).replace(" 샀어요", "");
+ok("장보기: 병원에서 피하라고 한 재료가 없음", !(await p.locator(".good-name b").allInnerTexts()).some((x) => x.includes("두부")));
+await first.click(); await p.locator(".ready").getByText(item, { exact: true }).waitFor(); ok("산 재료가 준비한 재료로 옮겨짐", (await sum()).includes("1개 준비"));
+await p.locator(".have").first().click(); await p.locator(".ready").getByText("집에 있음").waitFor(); ok("집에 있는 재료 표시", (await sum()).includes("2개 준비"));
+await p.getByLabel("더 살 것 적기").fill("키친타월"); await btn("넣기").click(); await p.locator(".extra").getByText("키친타월").waitFor();
+await p.reload(); await p.getByRole("button", { name: "다음 주" }).click(); await p.locator(".ready").waitFor(); ok("새로고침해도 장보기 표시 유지", (await sum()).includes("2개 준비") && (await p.locator(".extra").innerText()).includes("키친타월"));
+await p.getByLabel(item + " 되돌리기").click(); await p.getByLabel(item + " 샀어요").waitFor(); ok("잘못 누른 것을 되돌림", (await sum()).includes("1개 준비"));
+
 // 6. 건강 식단 뉴스 (저장해 둔 예시로, 그다음 못 불러온 경우)
 let feed = await (await import("node:fs/promises")).readFile(new URL("../tests/fixtures/news.json", import.meta.url), "utf8");
 await p.route("**/api/news", (r) => r.fulfill({ body: feed, contentType: "application/json" }));

@@ -178,7 +178,7 @@ function Steps({ saved }: { saved: Profile | null }) {
           options={[1, 2, 3, 4, 5, 6].map((n) => [n, `${n}명`])} />
         <Pick legend="일주일 식비" value={p.budget} onPick={(budget) => set({ budget })}
           options={[[0, "정하지 않음"], [50000, "5만 원"], [100000, "10만 원"], [150000, "15만 원"]]} />
-        <p className="hint">{p.care.includes("sugar") && p.slots.filter((x) => x !== "snack").length < 3 && <><b>혈당을 관리한다면 아침, 점심, 저녁을 거르지 않는 것이 좋아요.</b><br /></>}사람 수와 식비는 5단계 장보기 목록부터 쓰여요.</p>
+        <p className="hint">{p.care.includes("sugar") && p.slots.filter((x) => x !== "snack").length < 3 && <><b>혈당을 관리한다면 아침, 점심, 저녁을 거르지 않는 것이 좋아요.</b><br /></>}사람 수는 장보기 목록의 양에 쓰이고, 식비는 장보기 화면에 함께 보여 드려요.</p>
       </>}
 
       {step === 4 && <Wishes p={p} set={set} read={read} readLine={readLine} />}

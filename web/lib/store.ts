@@ -3,6 +3,9 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { parseProfile } from "./profile";
 import type { Profile } from "./profile";
 import type { Picks } from "./plan";
+import { addDays } from "./date";
+import { parseShop } from "./shopping";
+import type { ShopState } from "./shopping";
 
 // 이 기기에만 저장한다. 저장이 막힌 브라우저에서도 화면은 그대로 동작한다.
 const memory = new Map<string, string>();
@@ -66,4 +69,15 @@ export function usePicks(): [Picks, (key: string, menuId: string) => void] {
   const raw = useSyncExternalStore(subscribe, () => read("picks"), () => null);
   const pick = useCallback((key: string, id: string) => write("picks", JSON.stringify({ ...parsePicks(read("picks")), [key]: id })), []);
   return [useMemo(() => parsePicks(raw), [raw]), pick];
+}
+
+/** 주마다 따로 저장하는 장보기 표시. 지난주 것은 저장할 때 지운다. */
+export function useShop(week: string): [ShopState, (s: ShopState) => void] {
+  const raw = useSyncExternalStore(subscribe, () => read("shop"), () => null);
+  const all = useMemo<Record<string, unknown>>(() => { try { const v = JSON.parse(raw ?? "{}"); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; } catch { return {}; } }, [raw]);
+  const save = useCallback((s: ShopState) => {
+    const old = addDays(week, -7);
+    write("shop", JSON.stringify({ ...Object.fromEntries(Object.entries(all).filter(([k]) => k >= old)), [week]: s }));
+  }, [all, week]);
+  return [useMemo(() => parseShop(JSON.stringify(all[week] ?? null)), [all, week]), save];
 }
