@@ -4,6 +4,7 @@ import { useState } from "react";
 import { careById } from "@/lib/care";
 import { allergenName } from "@/lib/allergens";
 import { SLOTS } from "@/lib/menus";
+import { wishesFor } from "@/lib/wish";
 import type { Profile } from "@/lib/profile";
 import { clearAll } from "@/lib/store";
 import { DemoBar, Gate } from "./Gate";
@@ -46,6 +47,11 @@ function Body({ p, demo }: { p: Profile; demo: boolean }) {
         <section className="panel">
           <div className="panel-head"><h2>취향과 여건</h2><Link className="link" href="/setup?step=3&edit=1">바꾸기</Link></div>
           <dl className="kv">{taste.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </section>
+        <section className="panel">
+          <div className="panel-head"><h2>바라는 식사</h2><Link className="link" href="/setup?step=4&edit=1">바꾸기</Link></div>
+          <p>{wishesFor(p.care).filter((w) => p.wish.includes(w.id)).map((w) => w.name).join(", ") || "정하지 않음"}</p>
+          {p.line && <p className="memo">{p.line}</p>}
         </section>
         <section className="panel"><h2>내가 볼 수 있는 메뉴</h2><Review profile={p} /></section>
       {!p.quiet && <section className="panel"><h2>화면 설정</h2><KcalSwitch /></section>}

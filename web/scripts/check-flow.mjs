@@ -10,7 +10,7 @@ p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() 
 const btn = (name) => p.getByRole("button", { name, exact: true });
 const title = (name) => p.getByRole("heading", { level: 1, name }).waitFor().then(() => true, () => false);
 const says = (t) => p.locator(".error").filter({ hasText: t }).waitFor().then(() => true, () => false);
-const CARE = "어떤 식사 관리가 필요하세요?", ALLERGY = "알레르기가 있나요?", TASTE = "취향을 알려 주세요";
+const CARE = "어떤 식사 관리가 필요하세요?", ALLERGY = "알레르기가 있나요?", TASTE = "취향을 알려 주세요", WISH = "어떤 식사를 바라세요?";
 
 // 1. 처음 설정
 await p.goto(base); await p.locator(".demo").waitFor();
@@ -29,7 +29,12 @@ ok("'계란'을 적으면 달걀이 골라짐", (await btn("달걀").getAttribut
 await btn("다음").click(); await title(TASTE);
 await p.goBack(); await title(ALLERGY);
 ok("뒤로 가도 고른 것이 남음", (await btn("새우").getAttribute("aria-pressed")) === "true");
-await btn("다음").click(); await title(TASTE); await btn("버섯").click(); await btn("다음").click(); await title("준비됐어요");
+await btn("다음").click(); await title(TASTE); await btn("버섯").click(); await btn("다음").click(); await title(WISH);
+await p.getByLabel("한 줄로 적기").fill("매운 건 못 먹고 생선을 좋아해요, 오이는 싫어요, 당뇨가 있어요, 라라라"); await btn("다음").click(); await p.locator(".understood").waitFor();
+let got = await p.locator(".understood").innerText();
+ok("한 줄 말을 읽고 어떻게 이해했는지 먼저 보여 줌", (await title(WISH)) && got.includes("생선, 맵지 않게") && got.includes("오이") && got.includes("식사 관리 질문") && got.includes("라라라"));
+ok("읽은 말이 고르기에 표시됨", (await btn("생선").getAttribute("aria-pressed")) === "true");
+await p.getByLabel("아침이 바빠요").check(); await btn("다음").click(); await title("준비됐어요");
 await p.locator(".review summary").first().click();
 const why = await p.locator(".why").first().innerText();
 ok("뺀 메뉴와 이유", why.includes("달걀") && why.includes("버섯"));
@@ -37,6 +42,7 @@ await btn("식단 보기").click(); await p.locator(".meal").first().waitFor();
 await p.goto(base + "/week"); await p.locator(".week").waitFor();
 let text = await p.locator(".week").innerText(); await btn("다음 주").click(); text += await p.locator(".week").innerText();
 ok("식단에 달걀·버섯 메뉴 없음", !text.includes("달걀") && !text.includes("버섯"));
+ok("적은 말대로 오이가 빠짐", !text.includes("오이"));
 ok("혈압 초안에 국·찌개·김치 없음", !/찌개|미역국|곰탕|전골|김치|깍두기/.test(text));
 
 // 2. 오늘
@@ -86,6 +92,14 @@ await p.getByLabel("병원에서 피하라고 한 음식").fill("두부"); await
 await p.goto(base + "/week"); await p.locator(".week").waitFor(); text = await p.locator(".week").innerText();
 ok("병원에서 피하라고 한 음식이 빠짐", !text.includes("두부"));
 ok("숫자 숨기기를 켜면 열량이 안 보임", !text.includes("kcal"));
+
+// 답하지 않은 예전 사용자에게 권하고, 답하면 사라짐
+await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("mealmap:profile")); delete v.asked; delete v.wish; delete v.line; v.quiet = false; localStorage.setItem("mealmap:profile", JSON.stringify(v)); });
+await p.goto(base); await p.locator(".ask").getByRole("link", { name: "답하기" }).click(); await title(WISH);
+await btn("두부·콩").click(); await btn("저장").click(); await title("의 끼니"); await p.locator(".meal").first().waitFor();
+ok("바라는 식사에 답하면 첫 페이지로 돌아오고 권유가 사라짐", (await p.locator(".ask").count()) === 0);
+await p.goto(base + "/my"); await p.getByText("바라는 식사", { exact: true }).waitFor(); ok("마이에 바라는 식사 표시", (await p.locator("main").innerText()).includes("두부·콩"));
+await p.evaluate(() => { const v = JSON.parse(localStorage.getItem("mealmap:profile")); v.quiet = true; localStorage.setItem("mealmap:profile", JSON.stringify(v)); });
 
 // 6. 건강 식단 뉴스 (저장해 둔 예시로, 그다음 못 불러온 경우)
 let feed = await (await import("node:fs/promises")).readFile(new URL("../tests/fixtures/news.json", import.meta.url), "utf8");

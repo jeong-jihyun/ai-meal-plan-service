@@ -5,22 +5,26 @@ import { fit } from "./care.ts";
 import type { Fit } from "./care.ts";
 import { judge } from "./profile.ts";
 import type { Profile, Verdict } from "./profile.ts";
+import { wishFit } from "./wish.ts";
 
-export type Meal = { slot: Slot; menu: Menu; verdict: Verdict; fit: Fit } | { slot: Slot; menu: null };
+export type Meal = { slot: Slot; menu: Menu; verdict: Verdict; fit: Fit; wish: { score: number; why: string[] } } | { slot: Slot; menu: null };
 /** 직접 바꾼 메뉴. 키는 "날짜:끼니", 값은 메뉴 번호 */
 export type Picks = Record<string, string>;
 export type DayPlan = { date: string; meals: Meal[] };
 
-/** 고를 수 있는 메뉴를 관리 목적에 잘 맞는 순서로. 뺄 메뉴는 없앤다. */
+/** 고를 수 있는 메뉴를 관리 목적과 바라는 식사에 잘 맞는 순서로. 뺄 메뉴는 없앤다. */
 export function choices(slot: Slot, p: Profile) {
-  return MENUS.filter((m) => m.slot === slot).map((menu) => ({ menu, verdict: judge(menu, p), fit: fit(menu, p.care) }))
+  return MENUS.filter((m) => m.slot === slot).map((menu) => ({ menu, verdict: judge(menu, p), fit: fit(menu, p.care), wish: wishFit(menu, p.wish, p.care) }))
     .filter((x) => x.verdict.status !== "out")
-    .sort((a, b) => b.fit.score - a.fit.score);
+    .sort((a, b) => b.fit.score + b.wish.score - a.fit.score - a.wish.score);
 }
 /** 초안에 쓸 메뉴: 점수가 0 이상인 것. 4개보다 적으면 다음으로 나은 것을 더한다. */
 function pool(slot: Slot, p: Profile) {
   const all = choices(slot, p), good = all.filter((x) => x.fit.score >= 0);
-  return (good.length >= 4 ? good : all.slice(0, 4)).sort((a, b) => MENUS.indexOf(a.menu) - MENUS.indexOf(b.menu));
+  let list = good.length >= 4 ? good : [...all].sort((a, b) => b.fit.score - a.fit.score).slice(0, 4);
+  // 바라는 식사를 골랐으면 그 안에서 더 잘 맞는 5개로 좁힌다(한 주에 2번까지 지키려면 4개 이상 필요).
+  if (p.wish.length) list = [...list].sort((a, b) => b.wish.score - a.wish.score || b.fit.score - a.fit.score).slice(0, 5);
+  return list.sort((a, b) => MENUS.indexOf(a.menu) - MENUS.indexOf(b.menu));
 }
 /**
  * 누구에게나 초안을 만든다. 같은 주·같은 설정이면 늘 같은 결과, 한 주에 같은 메뉴는 2번까지.

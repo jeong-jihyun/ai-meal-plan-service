@@ -44,7 +44,14 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
         {!isToday && <button className="btn small" onClick={() => setDay(today)}>오늘로</button>}
       </header>
 
-      <div className="top-note">{demo ? <DemoBar /> : <CareNote p={profile} />}</div>
+      <div className="top-note">{demo ? <DemoBar /> : <CareNote p={profile} />}
+      {!demo && !profile.asked && (
+        <section className="demo ask" aria-label="더 맞춰 드리기">
+          <p><b>더 잘 맞춰 드릴까요?</b>바라는 식사를 한 줄로 적어 주세요.</p>
+          <Link className="btn" href="/setup?step=4&edit=1&from=home">답하기</Link>
+        </section>
+      )}
+      </div>
 
       <section className="days" aria-label="이번 주 날짜 고르기">
         {weekPlan(today, profile).map((d, i) => {
@@ -71,7 +78,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
               <Link className="link" href="/setup?step=3&edit=1">취향 바꾸기</Link>
             </article>
           );
-          const { menu, verdict, fit } = meal;
+          const { menu, verdict, fit, wish } = meal;
           return (
             <article key={meal.slot} className={"meal" + (current ? " current" : "") + (done ? " done" : "")}>
               <div className="meal-top">
@@ -84,7 +91,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
                   </p>
                 </div>
               </div>
-              <Why fit={fit} quiet={profile.quiet} />
+              <Why fit={fit} quiet={profile.quiet} wish={wish.why} />
               {verdict.status === "check" && (
                 <p className="check-note"><Icon name="alert" size={18} /><span><b>성분 확인 필요</b> 포장지에서 살펴보세요: {verdict.why.join(" · ")}</span></p>
               )}

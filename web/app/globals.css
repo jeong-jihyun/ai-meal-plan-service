@@ -143,7 +143,7 @@ footer { margin-top: 28px !important; color: var(--muted); font-size: 13px; }
 body:has(.setup) .nav, body:has(.setup) .mobile-top, body:has(.setup) footer { display: none; }
 .setup { padding-bottom: 24px; }
 .setup-top { display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding-top: env(safe-area-inset-top); } .count { font-size: 14px; font-weight: 600; color: var(--muted); }
-.bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .bar i { height: 5px; border-radius: 3px; background: var(--line); } .bar i.on { background: var(--primary); }
+.bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; } .bar i { height: 5px; border-radius: 3px; background: var(--line); } .bar i.on { background: var(--primary); }
 .setup h1 { margin-top: 24px; font-size: 26px; line-height: 1.3; font-weight: 800; letter-spacing: -.03em; outline: none; }
 .care-note + .lead { margin-top: 14px; }
 .lead { margin-top: 6px; color: var(--muted); } .hint { margin-top: 16px; font-size: 14px; color: var(--muted); }
@@ -182,6 +182,12 @@ fieldset { border: 0; margin: 26px 0 0; padding: 0; min-width: 0; } legend, .wor
 .care-chips { display: flex; flex-wrap: wrap; gap: 2px 14px; } .care-chips a { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; font-size: 15px; font-weight: 700; color: var(--primary); }
 .tip { position: relative; padding-left: 14px; font-size: 14px; color: var(--dark); } .tip::before { content: ""; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 .meal .tags { margin: 0; } .meal-foot .link { margin-right: 4px; } .meal-foot .eat, .meal-foot .later { margin-left: auto; }
+/* 바라는 식사 */
+.tag.wish { background: var(--primary); color: #fff; }
+.ask { background: #fff; border: 1px solid var(--line); }
+.top-note .care-note + .ask { margin-top: 12px; }
+.line-row { display: grid; gap: 8px; } .line-row .btn { justify-self: end; } .line-row .btn:disabled { opacity: .45; }
+.understood { margin-top: 12px; padding: 14px 16px; border-radius: var(--r-card); background: var(--soft); display: grid; gap: 4px; font-size: 14px; } .understood b { font-weight: 700; }
 /* 건강 식단 뉴스 */
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .news-list a { position: relative; }

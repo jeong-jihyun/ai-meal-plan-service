@@ -4,13 +4,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ALLERGENS, toAllergen } from "@/lib/allergens";
 import { CARES } from "@/lib/care";
 import { SLOTS } from "@/lib/menus";
-import { EMPTY } from "@/lib/profile";
+import { EMPTY, MAX_WORDS } from "@/lib/profile";
 import type { Profile } from "@/lib/profile";
 import { saveProfile, useProfile } from "@/lib/store";
 import { CareNote } from "./Care";
 import { Icon, Logo } from "./icons";
 import { Review } from "./Review";
 import { WordInput } from "./WordInput";
+import { Wishes } from "./Wishes";
+import { addWishes, understand, wishesFor } from "@/lib/wish";
 
 const DISLIKES = ["오이", "버섯", "당근", "브로콜리", "시금치", "콩나물", "연어", "고등어", "오징어", "김치"];
 const toggle = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter((y) => y !== x) : [...list, x]);
@@ -31,18 +33,19 @@ function Steps({ saved }: { saved: Profile | null }) {
   const [careDone, setCareDone] = useState(saved !== null);
   const [allergyDone, setAllergyDone] = useState(saved !== null);
   const [other, setOther] = useState(""), [dislike, setDislike] = useState("");
+  const [readLine, setReadLine] = useState(saved?.line ?? "");
   const [error, setError] = useState("");
   const top = useRef<HTMLHeadingElement>(null);
 
   // 앞 단계를 답하지 않고 뒤 단계 주소로 바로 오면 답하지 않은 단계부터 보여 준다.
-  const want = Math.min(4, Math.max(1, Number(params.get("step")) || 1));
+  const want = Math.min(5, Math.max(1, Number(params.get("step")) || 1));
   const step = !careDone ? 1 : !allergyDone ? Math.min(want, 2) : want;
 
   useEffect(() => { setError(""); window.scrollTo(0, 0); top.current?.focus({ preventScroll: true }); }, [step]);
 
   const set = (x: Partial<Profile>) => { setP((o) => ({ ...o, ...x })); setError(""); };
   const go = (n: number) => router.push(`/setup?step=${n}`);
-  const done = (x: Profile) => { saveProfile(x); router.replace(edit ? "/my" : "/"); };
+  const done = (x: Profile) => { saveProfile(x); router.replace(edit && params.get("from") !== "home" ? "/my" : "/"); };
 
   const addOther = (w: string) => {
     const known = toAllergen(w);
@@ -72,17 +75,28 @@ function Steps({ saved }: { saved: Profile | null }) {
       if (edit) return done(p);
       return go(4);
     }
-    done(p);
+    if (step === 4) {
+      // 적기만 하고 아직 읽지 않은 말은 먼저 읽어서, 어떻게 이해했는지 보여 준다.
+      if (p.line.trim() && p.line !== readLine) { read(); return; }
+      if (edit) return done({ ...p, asked: true });
+      return go(5);
+    }
+    done({ ...p, asked: true });
+  }
+  function read() {
+    const r = understand(p.line);
+    set({ wish: addWishes(p.wish, r.wish.filter((id) => wishesFor(p.care).some((w) => w.id === id))), dislikes: [...new Set([...p.dislikes, ...r.dislikes])].slice(0, MAX_WORDS) });
+    setReadLine(p.line);
   }
 
-  const titles = ["어떤 식사 관리가 필요하세요?", "알레르기가 있나요?", "취향을 알려 주세요", "준비됐어요"];
+  const titles = ["어떤 식사 관리가 필요하세요?", "알레르기가 있나요?", "취향을 알려 주세요", "어떤 식사를 바라세요?", "준비됐어요"];
   return (
     <div className="setup narrow">
       <div className="setup-top">
         <Logo />
-        {edit ? <button className="link" onClick={() => router.replace("/my")}>취소</button> : <span className="setup-right">{!saved && <button className="link" onClick={() => router.replace("/")}>나중에</button>}<span className="count">{step} / 4</span></span>}
+        {edit ? <button className="link" onClick={() => router.replace(params.get("from") === "home" ? "/" : "/my")}>취소</button> : <span className="setup-right">{!saved && <button className="link" onClick={() => router.replace("/")}>나중에</button>}<span className="count">{step} / 5</span></span>}
       </div>
-      {!edit && <div className="bar" aria-hidden="true">{[1, 2, 3, 4].map((n) => <i key={n} className={n <= step ? "on" : ""} />)}</div>}
+      {!edit && <div className="bar" aria-hidden="true">{[1, 2, 3, 4, 5].map((n) => <i key={n} className={n <= step ? "on" : ""} />)}</div>}
       <h1 ref={top} tabIndex={-1}>{titles[step - 1]}</h1>
 
       {step === 1 && <>
@@ -167,7 +181,9 @@ function Steps({ saved }: { saved: Profile | null }) {
         <p className="hint">{p.care.includes("sugar") && p.slots.filter((x) => x !== "snack").length < 3 && <><b>혈당을 관리한다면 아침, 점심, 저녁을 거르지 않는 것이 좋아요.</b><br /></>}사람 수와 식비는 5단계 장보기 목록부터 쓰여요.</p>
       </>}
 
-      {step === 4 && <>
+      {step === 4 && <Wishes p={p} set={set} read={read} readLine={readLine} />}
+
+      {step === 5 && <>
         <p className="lead">고른 내용으로 이번 주 식단을 짰어요. 마음에 안 드는 끼니는 바로 바꿀 수 있어요.</p>
         <CareNote p={p} />
         <section className="panel"><Review profile={p} /></section>
@@ -176,10 +192,11 @@ function Steps({ saved }: { saved: Profile | null }) {
       {error && <p className="error" role="alert">{error}</p>}
       <div className="setup-foot">
         {!edit && step > 1 && <button className="btn" onClick={() => go(step - 1)}>이전</button>}
+        {!edit && step === 4 && <button className="btn" onClick={() => { set({ wish: [], line: "" }); setReadLine(""); go(5); }}>건너뛰기</button>}
         {!edit && step === 3 && <button className="btn" onClick={() => {
           setDislike(""); setP((o) => ({ ...o, dislikes: [], slots: EMPTY.slots, people: 1, maxMinutes: 0, budget: 0 })); go(4);
         }}>건너뛰기</button>}
-        <button className="btn main" onClick={next}>{edit ? "저장" : step === 4 ? "식단 보기" : "다음"}</button>
+        <button className="btn main" onClick={next}>{edit ? "저장" : step === 5 ? "식단 보기" : "다음"}</button>
       </div>
     </div>
   );

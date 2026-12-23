@@ -4,6 +4,8 @@ import { careById } from "./care.ts";
 import type { CareId } from "./care.ts";
 import { SLOTS } from "./menus.ts";
 import type { Menu, Slot } from "./menus.ts";
+import { wishById } from "./wish.ts";
+import type { WishId } from "./wish.ts";
 
 /**
  * 관리 목적(care)은 식단을 맞추는 데 필요해서 저장한다. 이 기기에만 두고 서버나 AI로 보내지 않는다.
@@ -15,12 +17,15 @@ export type Profile = {
   clinicAvoid: string[]; memo: string;
   allergens: AllergenId[]; otherAllergies: string[]; dislikes: string[];
   slots: Slot[]; people: number; maxMinutes: number; budget: number;
+  /** 바라는 식사. asked = 이 질문에 답했거나 건너뜀 */
+  wish: WishId[]; line: string; asked: boolean;
 };
 export const EMPTY: Profile = {
   v: 3, care: [], quiet: false, clinicAvoid: [], memo: "", allergens: [], otherAllergies: [], dislikes: [],
-  slots: SLOTS.map((s) => s.id), people: 1, maxMinutes: 0, budget: 0,
+  slots: SLOTS.map((s) => s.id), people: 1, maxMinutes: 0, budget: 0, wish: [], line: "", asked: false,
 };
 export const MAX_WORDS = 20;
+export const MAX_LINE = 100;
 
 const words = (x: unknown) => Array.isArray(x)
   ? [...new Set(x.filter((w): w is string => typeof w === "string").map((w) => w.trim().slice(0, 20)).filter(Boolean))].slice(0, MAX_WORDS) : [];
@@ -41,6 +46,7 @@ export function parseProfile(raw: string | null): Profile | null {
       allergens: p.allergens, otherAllergies: words(p.otherAllergies), dislikes: words(p.dislikes),
       slots: slots.length ? slots : EMPTY.slots, people: num(p.people, [1, 2, 3, 4, 5, 6], 1),
       maxMinutes: num(p.maxMinutes, [0, 15, 20], 0), budget: num(p.budget, [0, 50000, 100000, 150000], 0),
+      wish: Array.isArray(p.wish) ? p.wish.filter((w: string) => wishById(w)) : [], line: typeof p.line === "string" ? p.line.slice(0, MAX_LINE) : "", asked: p.asked === true,
     };
   } catch { return null; }
 }

@@ -17,10 +17,10 @@ export function CareNote({ p }: { p: Profile }) {
   );
 }
 /** 메뉴가 왜 맞는지, 무엇을 줄이면 좋은지 */
-export function Why({ fit, quiet, tips = true }: { fit: Fit; quiet: boolean; tips?: boolean }) {
+export function Why({ fit, quiet, tips = true, wish = [] }: { fit: Fit; quiet: boolean; tips?: boolean; wish?: string[] }) {
   return (
     <>
-      {fit.good.length > 0 && <p className="tags">{fit.good.map((g) => <span key={g} className="tag good">{g}</span>)}</p>}
+      {fit.good.length + wish.length > 0 && <p className="tags">{wish.map((w) => <span key={w} className="tag wish">{w}</span>)}{fit.good.filter((g) => !wish.some((w) => w.includes(g))).map((g) => <span key={g} className="tag good">{g}</span>)}</p>}
       {tips && !quiet && fit.tips.map((t) => <p key={t} className="tip">{t}</p>)}
     </>
   );

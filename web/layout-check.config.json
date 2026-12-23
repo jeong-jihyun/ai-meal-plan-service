@@ -11,6 +11,7 @@
     "/setup?step=2",
     "/setup?step=3",
     "/setup?step=4",
+    "/setup?step=5",
     "/guide/kidney",
     "/menu/d2",
     "/news"
@@ -36,6 +37,6 @@
   ],
   "outDir": "layout-check",
   "localStorage": {
-    "mealmap:profile": "{\"v\": 3, \"allergens\": [\"shrimp\", \"egg\", \"walnut\"], \"otherAllergies\": [\"키위\"], \"dislikes\": [\"오이\"], \"slots\": [\"breakfast\", \"lunch\", \"dinner\", \"snack\"], \"people\": 2, \"maxMinutes\": 0, \"budget\": 100000, \"care\": [\"sugar\", \"pressure\"], \"quiet\": false, \"clinicAvoid\": [\"바나나\"], \"memo\": \"나트륨 하루 2,000mg\"}"
+    "mealmap:profile": "{\"v\": 3, \"allergens\": [\"shrimp\", \"egg\", \"walnut\"], \"otherAllergies\": [\"키위\"], \"dislikes\": [\"오이\"], \"slots\": [\"breakfast\", \"lunch\", \"dinner\", \"snack\"], \"people\": 2, \"maxMinutes\": 0, \"budget\": 100000, \"care\": [\"sugar\", \"pressure\"], \"quiet\": false, \"wish\": [\"fish\", \"notSpicy\", \"quickMorning\", \"mildSalt\"], \"line\": \"매운 건 못 먹고 생선을 좋아해요, 아침이 바빠요\", \"clinicAvoid\": [\"바나나\"], \"memo\": \"나트륨 하루 2,000mg\"}"
   }
 }
