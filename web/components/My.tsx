@@ -7,14 +7,16 @@ import { SLOTS } from "@/lib/menus";
 import { wishesFor } from "@/lib/wish";
 import type { Profile } from "@/lib/profile";
 import { clearAll } from "@/lib/store";
+import { AccountCard } from "./account/Card";
 import { DemoBar, Gate } from "./Gate";
+import { useAccount } from "@/lib/account";
 import { KcalSwitch } from "./KcalSwitch";
 import { Review } from "./Review";
 
 export const My = () => <Gate>{(p, demo) => <Body p={p} demo={demo} />}</Gate>;
 
 function Body({ p, demo }: { p: Profile; demo: boolean }) {
-  const [ask, setAsk] = useState(false);
+  const [ask, setAsk] = useState(false), signedIn = useAccount().step === "in";
   const allergy = [...p.allergens.map(allergenName), ...p.otherAllergies];
   const taste: [string, string][] = [
     ["싫어하는 재료", p.dislikes.join(", ") || "없음"],
@@ -27,12 +29,14 @@ function Body({ p, demo }: { p: Profile; demo: boolean }) {
     <div className="narrow">
       <header className="page-head"><div><h1>마이</h1></div></header>
       <DemoBar />
+      <AccountCard />
       <section className="panel"><h2>화면 설정</h2><KcalSwitch /></section>
     </div>
   );
   return (
     <div className="narrow">
       <header className="page-head"><div><h1>마이</h1></div></header>
+      <AccountCard />
       <section className="panel">
         <div className="panel-head"><h2>식사 관리</h2><Link className="link" href="/setup?step=1&edit=1">바꾸기</Link></div>
         <p>{p.care.map((c) => careById(c)!.name).join(", ") || "골고루 먹기"}</p>
@@ -40,7 +44,7 @@ function Body({ p, demo }: { p: Profile; demo: boolean }) {
         {p.clinicAvoid.length > 0 && <p className="muted">병원에서 피하라고 한 음식: {p.clinicAvoid.join(", ")}</p>}
         {p.memo && <p className="memo">{p.memo}</p>}
       </section>
-              <section className="panel">
+        <section className="panel">
           <div className="panel-head"><h2>알레르기</h2><Link className="link" href="/setup?step=2&edit=1">바꾸기</Link></div>
           <p>{allergy.join(", ") || "없음"}</p>
         </section>
@@ -55,7 +59,7 @@ function Body({ p, demo }: { p: Profile; demo: boolean }) {
         </section>
         <section className="panel"><h2>내가 볼 수 있는 메뉴</h2><Review profile={p} /></section>
       {!p.quiet && <section className="panel"><h2>화면 설정</h2><KcalSwitch /></section>}
-      <section className="panel">
+      {!signedIn && <section className="panel">
         <h2>내 기록 지우기</h2>
         <p className="muted">설정과 먹은 끼니 기록은 이 기기에만 있어요.</p>
         {ask
@@ -63,7 +67,7 @@ function Body({ p, demo }: { p: Profile; demo: boolean }) {
               <button className="btn" onClick={() => setAsk(false)}>취소</button>
               <button className="btn danger" onClick={clearAll}>모두 지우기</button></div>
           : <button className="btn wide" onClick={() => setAsk(true)}>기록 지우기</button>}
-      </section>
+      </section>}
     </div>
   );
 }

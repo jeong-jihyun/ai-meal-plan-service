@@ -10,6 +10,7 @@ import type { Profile } from "@/lib/profile";
 import { useGoal, useKcal, useLog, usePicks } from "@/lib/store";
 import { DemoBar, Gate } from "../Gate";
 import { Icon } from "../icons";
+import { Where } from "../account/Card";
 import { Bars } from "./Bars";
 import { Goal } from "./Goal";
 import { Nutrients, slotIcon } from "./parts";
@@ -56,7 +57,7 @@ function Body({ today, start, p, demo }: Props & { p: Profile; demo: boolean }) 
       {groups.length > 0 && <section className="card"><h2>먹은 식품군</h2><p className="muted">{GROUPS.filter((g) => groups.includes(g.id)).map((g) => g.name).join(", ")}</p></section>}
       <Link className="card go-week" href="/log/week"><span className="card-head"><b>지난 7일</b><Icon name="right" size={18} /></span>
         {showKcal ? <Bars days={week.days} today={today} /> : <span className="muted">{week.recorded ? "남긴 기록 돌아보기" : "아직 남긴 기록이 없어요"}</span>}</Link>
-      <p className="source">기록은 이 기기에만 저장돼요.{showKcal && " 식단 음식의 숫자는 추정치이고, 찾은 음식은 식약처 외식 영양성분 자료집(2012·2015·2017년)의 1인분 값이에요."}</p>
+      <p className="source"><Where />{showKcal && " 식단 음식의 숫자는 추정치이고, 찾은 음식은 식약처 외식 영양성분 자료집(2012·2015·2017년)의 1인분 값이에요."}</p>
     </div>
   );
 }

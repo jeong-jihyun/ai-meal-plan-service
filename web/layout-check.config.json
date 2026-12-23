@@ -20,7 +20,9 @@
     "/setup?step=5",
     "/guide/kidney",
     "/menu/d2",
-    "/news"
+    "/news",
+    "/login",
+    "/privacy"
   ],
   "mock": {
     "/api/news": "tests/fixtures/news.json"

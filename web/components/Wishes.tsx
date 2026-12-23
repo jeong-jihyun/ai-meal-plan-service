@@ -1,4 +1,5 @@
 "use client";
+import { WhereHealth } from "./account/Card";
 import Link from "next/link";
 import { MAX_LINE } from "@/lib/profile";
 import type { Profile } from "@/lib/profile";
@@ -42,6 +43,6 @@ export function Wishes({ p, set, read, readLine }: { p: Profile; set: (x: Partia
         <label key={w.id}><input type="checkbox" checked={p.wish.includes(w.id)} onChange={() => toggle(w.id)} /><span><b>{w.name}</b><small>{w.hint}</small></span></label>
       ))}</div>
     </fieldset>
-    <p className="hint">적은 말은 이 기기에만 저장돼요.</p>
+    <p className="hint"><WhereHealth /></p>
   </>;
 }

@@ -1,12 +1,15 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useAccount } from "@/lib/account";
 import { ALLERGENS, toAllergen } from "@/lib/allergens";
 import { CARES } from "@/lib/care";
 import { SLOTS } from "@/lib/menus";
 import { EMPTY, MAX_WORDS } from "@/lib/profile";
 import type { Profile } from "@/lib/profile";
-import { saveProfile, useProfile } from "@/lib/store";
+import { readTaste, saveProfile, useProfile } from "@/lib/store";
+import { WhereHealth } from "./account/Card";
 import { CareNote } from "./Care";
 import { Icon, Logo } from "./icons";
 import { Review } from "./Review";
@@ -24,9 +27,9 @@ export function Setup() {
 }
 
 function Steps({ saved }: { saved: Profile | null }) {
-  const router = useRouter(), params = useSearchParams();
+  const router = useRouter(), params = useSearchParams(), signedIn = useAccount().step === "in";
   const edit = params.get("edit") === "1" && saved !== null;
-  const [p, setP] = useState<Profile>(saved ?? EMPTY);
+  const [p, setP] = useState<Profile>(() => saved ?? { ...EMPTY, ...readTaste() });
   const [balanced, setBalanced] = useState(!!saved && !saved.care.length);
   const [avoid, setAvoid] = useState("");
   const [noAllergy, setNoAllergy] = useState(!!saved && !saved.allergens.length && !saved.otherAllergies.length);
@@ -101,6 +104,7 @@ function Steps({ saved }: { saved: Profile | null }) {
 
       {step === 1 && <>
         <p className="lead">여러 개 골라도 돼요. 고른 목적에 맞춰 일주일 식단을 짜 드려요.</p>
+        {!saved && (signedIn ? <p className="hint">건강 정보는 서버에 저장하지 않아서 다시 여쭤봐요. 취향은 계정에 있던 대로 채워 뒀어요.</p> : <p className="hint">다른 기기에서 쓰고 있었다면 <Link className="inline" href="/login">로그인해서 이어 쓰기</Link></p>)}
         <fieldset>
           <legend className="sr">식사 관리 목적</legend>
           <div className="rows">
@@ -124,7 +128,7 @@ function Steps({ saved }: { saved: Profile | null }) {
           <div className="rows"><label><input type="checkbox" checked={p.quiet} onChange={(e) => set({ quiet: e.target.checked })} />
             <span><b>열량 숫자와 줄이라는 말을 숨겨요</b><small>18세 미만이거나 식사·체중 문제로 치료나 상담을 받고 있다면 켜 주세요</small></span></label></div>
         </fieldset>
-        <p className="hint">적은 내용은 이 기기에만 저장돼요. 마이에서 언제든 지울 수 있어요. 끼니맵은 진단이나 치료를 대신하지 않아요.</p>
+        <p className="hint"><WhereHealth /> 마이에서 언제든 지울 수 있어요. 끼니맵은 진단이나 치료를 대신하지 않아요.</p>
       </>}
 
       {step === 2 && <>

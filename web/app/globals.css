@@ -141,6 +141,10 @@ progress { display: block; width: 100%; height: 8px; appearance: none; border: 0
 .food { width: 100%; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; } .food b { font-weight: 500; } .food em { font-size: 13px; font-weight: 600; color: var(--mid); } .food .meta { margin-left: auto; } .foods .kcal-edit { margin: 4px 0 8px; }
 .kcal { display: block; font-size: 13px; line-height: 19px; color: var(--muted); } .day-sum { grid-column: 2; padding-bottom: 8px; }
 
+/* 로그인 */
+.social { display: grid; gap: 8px; } .social .btn { width: 100%; } .social .word-row .btn { width: auto; } .kakao { background: #FEE500; color: #191919; } .naver { background: #03C75A; color: #fff; } .google { background: #fff; color: #1F1F1F; border: 1px solid #747775; } .social form { display: grid; gap: 8px; margin-top: 14px; } .social label { font-size: 14px; font-weight: 600; }
+.login .lead { margin-bottom: 14px; } .login .error { margin: 0 0 12px; } .rows.card { padding-block: 6px; } .consent label { align-items: flex-start; } .inline { font-weight: 600; color: var(--mid); text-decoration: underline; text-underline-offset: 3px; } .account .switch { margin-top: 6px; } .doc p + p { margin-top: 6px; } .doc .link { min-height: 0; }
+
 /* 뉴스 */
 .news-list a { position: relative; display: grid; gap: 2px; padding: 14px 0; } .news-list li + li { border-top: 1px solid var(--line); } .news-list b { font-weight: 500; line-height: 1.5; } .news-list.wait li { height: 74px; }
 .news-meta { font-size: 13px; color: var(--muted); } .news-meta em { margin-right: 8px; } .news-meta em.recall { color: var(--warn); font-weight: 600; } .news-why { font-size: 13px; color: var(--muted); }

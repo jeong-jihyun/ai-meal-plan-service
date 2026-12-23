@@ -12,7 +12,7 @@ import type { Entry, Log } from "./log";
 import { parseShop } from "./shopping";
 import type { ShopState } from "./shopping";
 
-// 이 기기에만 저장한다. 저장이 막힌 브라우저에서도 화면은 그대로 동작한다.
+// 늘 이 기기에 먼저 저장한다. 로그인한 사람은 lib/account.ts가 서버와 맞춘다. 저장이 막힌 브라우저에서도 화면은 그대로 동작한다.
 const memory = new Map<string, string>();
 const listeners = new Set<() => void>();
 const PREFIX = "mealmap:";
@@ -23,6 +23,15 @@ function read(key: string): string | null {
 }
 function write(key: string, value: string) {
   try { localStorage.setItem(PREFIX + key, value); memory.delete(key); } catch { memory.set(key, value); }
+  listeners.forEach((l) => l()); writers.forEach((f) => f(key));
+}
+/** 로그인한 사람의 저장(lib/account.ts)이 쓰는 문 */
+const writers = new Set<(key: string) => void>();
+export const onWrite = (f: (key: string) => void) => { writers.add(f); return () => { writers.delete(f); }; };
+export const readRaw = read;
+export function writeRaw(key: string, value: string | null) {
+  if (value !== null) return write(key, value);
+  memory.delete(key); try { localStorage.removeItem(PREFIX + key); } catch { /* 저장이 막힌 브라우저 */ }
   listeners.forEach((l) => l());
 }
 function subscribe(l: () => void) {
@@ -77,6 +86,11 @@ export function useProfile(): Profile | null | undefined {
   const raw = useSyncExternalStore(subscribe, () => read("profile") ?? "", () => undefined);
   return useMemo(() => (raw === undefined ? undefined : parseProfile(raw)), [raw]);
 }
+/** 다른 기기에서 정한 취향. 건강 정보를 서버에 두지 않은 사람이 새 기기에서 처음 설정을 할 때 채워 준다. */
+export const readTaste = (): Partial<Profile> => {
+  const raw = read("taste"); if (!raw) return {};
+  try { const p = parseProfile(JSON.stringify({ ...JSON.parse(raw), v: 3, care: [], allergens: [] })); return p ? { dislikes: p.dislikes, slots: p.slots, people: p.people, maxMinutes: p.maxMinutes, budget: p.budget, wish: p.wish, asked: p.asked } : {}; } catch { return {}; }
+};
 export const saveProfile = (p: Profile) => write("profile", JSON.stringify(p));
 
 /** 이 기기에 저장된 끼니맵 기록을 모두 지운다. */

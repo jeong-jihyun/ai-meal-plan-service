@@ -8,7 +8,7 @@ import { wishById } from "./wish.ts";
 import type { WishId } from "./wish.ts";
 
 /**
- * 관리 목적(care)은 식단을 맞추는 데 필요해서 저장한다. 이 기기에만 두고 서버나 AI로 보내지 않는다.
+ * 관리 목적(care)은 식단을 맞추는 데 필요해서 저장한다. 이 기기에 두고, 로그인한 사람이 따로 동의했을 때만 서버에 저장한다. AI로는 보내지 않는다.
  * quiet = 열량 숫자와 "줄여 보세요" 같은 말을 보이지 않는다(18세 미만, 식사 문제로 치료·상담 중).
  */
 export type Profile = {
