@@ -72,6 +72,7 @@ function Body({ today, first, p, demo }: { today: string; first: EatSlot; p: Pro
       {ask && !form && !r && <p className="loading" role="status">내 {name}에 맞는 음식점을 찾고 있어요</p>}
       {!form && error && <section className="panel"><p role="alert">{SAY[error] ?? SAY.fail}</p>{error === "where" ? <button className="btn wide" onClick={() => { setText(work); setEdit(true); }}>회사 바꾸기</button> : <button className="btn wide" onClick={() => setTurn(turn + 1)}>다시 찾기</button>}</section>}
       {!form && ok && !rows.length && <section className="panel"><p>이 거리 안에는 맞는 음식점이 없어요.</p>{radius < 2000 && <button className="btn wide" onClick={() => setRadius(2000)}>2km 안에서 찾기</button>}</section>}
+      {!form && rows.length > 0 && p.care.includes("pregnancy") && <p className="check-note raw-note"><b>임신 중이면</b> 회, 초밥, 포케처럼 날것이 들어간 음식은 피하고 익힌 것으로 고르세요</p>}
       {!form && rows.map((w) => (
         <section key={w.eat.id} className="panel eat-out">
           <h2>{w.eat.name}</h2>
