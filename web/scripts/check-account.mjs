@@ -4,7 +4,7 @@ import http from "node:http";
 import { chromium } from "playwright";
 const base = process.argv[2] ?? "http://localhost:3000", errs = []; let bad = 0, down = false;
 const ok = (n, v) => { if (!v) bad++; console.log(v ? "✅" : "❌", n); };
-const db = {}, me = (r) => { try { return JSON.parse(Buffer.from((r.headers.authorization ?? "").split(".")[1], "base64url").toString()).sub; } catch { return null; } };
+const voice = { n: 0, list: [], leak: false }, db = {}, me = (r) => { try { return JSON.parse(Buffer.from((r.headers.authorization ?? "").split(".")[1], "base64url").toString()).sub; } catch { return null; } };
 const session = (email) => { const id = `id-${email}`, exp = Math.floor(Date.now() / 1000) + 3600, b = (o) => Buffer.from(JSON.stringify(o)).toString("base64url"); return { access_token: `${b({ alg: "HS256", typ: "JWT" })}.${b({ sub: id, exp, role: "authenticated" })}.x`, token_type: "bearer", expires_in: 3600, expires_at: exp, refresh_token: email, user: { id, aud: "authenticated", email, app_metadata: { provider: "email" }, user_metadata: { name: email.split("@")[0] }, created_at: "2026-12-24T00:00:00Z" } }; };
 http.createServer((q, s) => {
   let raw = ""; q.on("data", (c) => (raw += c)); q.on("end", () => {
@@ -15,7 +15,12 @@ http.createServer((q, s) => {
     if (u.pathname === "/auth/v1/otp") return send(200, {});
     if (u.pathname === "/auth/v1/verify") return b.token === "123456" ? send(200, session(b.email)) : send(403, { code: "otp_expired", message: "x" });
     if (u.pathname === "/auth/v1/token") return send(200, session(b.refresh_token)); if (u.pathname === "/auth/v1/logout") return send(204);
+    if (u.pathname === "/rest/v1/rpc/meal_feedback_send") { if (q.headers.authorization) voice.leak = true; voice.list.unshift({ id: ++voice.n, kind: b.p_kind, body: b.p_body, done: false, created_at: new Date().toISOString() }); return send(204); }
     if (!my) return send(401, { code: "42501", message: "x" });
+    const boss = id === "id-boss@test.kr";
+    if (u.pathname === "/rest/v1/rpc/meal_is_admin") return send(200, boss);
+    if (u.pathname === "/rest/v1/rpc/meal_admin_stats") return boss ? send(200, { people: 3, today: 1, week: 2, month: 3, health: 1, unread: voice.list.filter((x) => !x.done).length, days: [{ day: "2026-12-24", n: 1 }] }) : send(403, { code: "42501", message: "x" });
+    if (u.pathname === "/rest/v1/meal_feedback") { if (!boss) return send(200, []); const k = Number((u.searchParams.get("id") ?? "").replace("eq.", "")); if (q.method === "PATCH") voice.list.find((x) => x.id === k).done = b.done; if (q.method === "DELETE") voice.list = voice.list.filter((x) => x.id !== k); return q.method === "GET" ? send(200, voice.list) : send(204); }
     if (u.pathname === "/rest/v1/meal_consents") { if (q.method === "GET") return send(200, [...my.kinds].map((kind) => ({ kind }))); for (const x of [b].flat()) my.kinds.add(x.kind); return send(201); }
     if (u.pathname === "/rest/v1/meal_data") return send(200, Object.entries(my.rows).map(([key, r]) => ({ key, ...r })));
     if (u.pathname === "/rest/v1/rpc/meal_withdraw") { if (b.p_kind === "basic") delete db[id]; else { my.kinds.delete("health"); delete my.rows.health; } return send(200, null); }
@@ -26,7 +31,7 @@ http.createServer((q, s) => {
 const br = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const P = { v: 3, care: ["sugar"], quiet: false, clinicAvoid: [], memo: "", allergens: ["egg"], otherAllergies: [], dislikes: ["오이"], slots: ["breakfast", "lunch", "dinner", "snack"], people: 2, maxMinutes: 0, budget: 0, wish: [], line: "", asked: true };
 const device = async (local = {}) => {
-  const c = await br.newContext({ viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.setDefaultTimeout(8000);
+  const c = await br.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } }), p = await c.newPage(); p.setDefaultTimeout(8000);
   p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && !/Failed to load|ERR_/.test(m.text()) && errs.push(m.text()));
   await p.goto(base + "/privacy"); await p.evaluate((v) => { for (const k in v) localStorage.setItem("mealmap:" + k, v[k]); }, local); return p;
 };
@@ -62,4 +67,20 @@ await a.goto(base + "/my"); await btn(a, "로그아웃").click(); await btn(a, "
 const c = await device({ profile: JSON.stringify({ ...P, allergens: ["milk"] }), log: JSON.stringify({ [`${today}:night`]: { foods: [{ name: "남의 과자", qty: 1, kcal: 1 }] } }) }); await login(c, "lee@test.kr"); await agree(c, true); await title(c, "이 기기에 있던 기록"); await btn(c, "합치지 않고 계정 기록만 쓰기").click(); await btn(c, "지우고 계속").click(); await title(c, "마이"); await c.waitForTimeout(500);
 ok("합치지 않으면 남의 기록이 계정에 섞이지 않음", !JSON.stringify(db["id-lee@test.kr"].rows).includes("남의 과자") && (await get(c, "log")) === null);
 await b.goto(base + "/my"); await btn(b, "서버 기록 지우기").click(); await btn(b, "모두 지우기").click(); await b.getByRole("link", { name: "로그인", exact: true }).waitFor(); ok("서버 기록 지우기: 서버는 비고 기기는 그대로", !Object.keys(db[A]?.rows ?? {}).length && !db[A]?.kinds.size && (await get(b, "log")).includes("사과"));
+
+// 의견과 운영 화면
+const v = await device({ profile: JSON.stringify(P) }); await v.goto(base + "/my"); await v.getByRole("link", { name: "의견 보내기" }).click(); await title(v, "의견 보내기"); await btn(v, "보내기").click(); ok("빈 의견은 안내", await v.getByText("두 글자 넘게").waitFor().then(() => true, () => false));
+await btn(v, "있으면 좋겠어요").click(); await v.getByLabel("내용").fill("메뉴를\n직접 넣고 싶어요"); down = true; await btn(v, "보내기").click(); ok("끊겨서 못 보내면 글이 남음", (await v.getByText("보내지 못했어요").waitFor().then(() => true, () => false)) && (await v.getByLabel("내용").inputValue()).includes("직접")); down = false;
+await btn(v, "보내기").click(); ok("로그인하지 않아도 의견을 보냄", (await v.getByText("잘 받았어요").waitFor().then(() => true, () => false)) && voice.list[0]?.kind === "wish");
+await v.goto(base + "/admin"); ok("로그인하지 않으면 운영 화면이 막힘", await v.getByText("운영자만 볼 수 있는").waitFor().then(() => true, () => false));
+await c.goto(base + "/feedback"); await c.getByLabel("내용").fill("로그인한 사람의 의견"); await btn(c, "보내기").click(); await c.getByText("잘 받았어요").waitFor(); ok("로그인한 사람도 누구인지 보내지 않음", !voice.leak);
+await c.goto(base + "/admin"); ok("운영자가 아니면 막힘", await c.getByText("운영자만 볼 수 있는").waitFor().then(() => true, () => false)); await c.goto(base + "/my"); await c.locator(".account").waitFor(); await c.waitForTimeout(500); ok("운영자가 아니면 마이에 운영 단추가 없음", (await c.getByRole("link", { name: "운영", exact: true }).count()) === 0);
+const w = await device({ profile: JSON.stringify(P) }); await login(w, "boss@test.kr"); await agree(w, false); await title(w, "이 기기에 있던 기록"); await btn(w, "내 것이에요, 합치기").click(); await title(w, "마이"); await w.getByRole("link", { name: "운영", exact: true }).click(); ok("운영자는 현황을 봄", (await w.getByText("3명").first().waitFor().then(() => true, () => false)) && (await w.getByText("읽을 의견 2개").isVisible()));
+if (process.env.SHOT) await w.screenshot({ path: process.env.SHOT + "-now.png", fullPage: true });
+await btn(w, "의견 보기").click(); await w.locator(".voice").first().waitFor(); if (process.env.SHOT) await w.screenshot({ path: process.env.SHOT + "-inbox.png", fullPage: true }); await w.locator(".voice").first().getByRole("button", { name: "처리함" }).click(); ok("처리한 의견은 읽을 것에서 빠짐", await until(async () => (await w.locator(".voice").count()) === 1 && voice.list[0].done));
+await w.locator(".voice").getByRole("button", { name: "지우기" }).click(); await w.locator(".confirm").getByRole("button", { name: "지우기" }).click(); ok("의견을 한 번 더 묻고 지움", await until(async () => voice.list.length === 1 && (await w.locator(".voice").count()) === 0));
+await btn(w, "메뉴").click(); await w.getByLabel("메뉴나 재료 찾기").fill("두부"); await w.getByLabel("알레르기 성분").selectOption("soy"); await w.locator(".audit").first().locator("summary").click(); if (process.env.SHOT) await w.screenshot({ path: process.env.SHOT + "-menu.png" });
+const [file] = await Promise.all([w.waitForEvent("download"), btn(w, "엑셀용 파일로 받기").click()]), csv = await (await import("node:fs/promises")).readFile(await file.path(), "utf8"); ok("메뉴를 찾아 엑셀용 파일로 받음", csv.startsWith("\uFEFF끼니,메뉴") && csv.includes("두부") && csv.split("\r\n").length === (await w.locator(".audit").count()) + 1);
+// 로그인 시간이 지난 채 끊겨 있으면 로그아웃된 것처럼 보이지 않는다
+await w.goto(base + "/my"); await w.locator(".account").waitFor(); await w.evaluate(() => { const s = JSON.parse(localStorage.getItem("mealmap.auth")); s.expires_at = 1; localStorage.setItem("mealmap.auth", JSON.stringify(s)); }); down = true; await w.reload(); ok("끊긴 채 오래 지나도 로그아웃으로 보이지 않음", await w.getByText("인터넷에 연결되면 로그인 상태를").waitFor({ timeout: 40000 }).then(() => true, () => false)); down = false; await w.evaluate(() => dispatchEvent(new Event("online"))); ok("다시 연결되면 이어서 로그인됨", await w.locator(".account").waitFor({ timeout: 90000 }).then(() => true, () => false));
 ok("화면 오류 없음", !errs.length); if (errs.length) console.log(errs.slice(0, 5)); console.log(bad ? `실패 ${bad}개` : "모두 통과"); process.exit(bad ? 1 : 0);

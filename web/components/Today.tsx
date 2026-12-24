@@ -3,14 +3,15 @@ import { useState } from "react";
 import Link from "next/link";
 import { reasons } from "@/lib/care";
 import { GROUPS, SLOTS, wrapName } from "@/lib/menus";
-import { WEEKDAYS, label, weekdayIndex } from "@/lib/date";
-import { dayPlan, groupsOf, weekPlan } from "@/lib/plan";
+import { WEEKDAYS, hourKst, label, weekStart, weekdayIndex } from "@/lib/date";
+import { currentSlot, dayPlan, groupsOf, weekPlan } from "@/lib/plan";
 import type { Menu, Slot } from "@/lib/menus";
 import type { Profile } from "@/lib/profile";
 import { about, menuKcal } from "@/lib/foods";
 import { asPlanned, entryText, fromMenu } from "@/lib/log";
 import type { Entry } from "@/lib/log";
 import { useKcal, useLog, useMyKcal, usePicks } from "@/lib/store";
+import { useToday } from "@/lib/today";
 import { CareNote, Guides } from "./Care";
 import { DemoBar, Gate } from "./Gate";
 import { Icon } from "./icons";
@@ -23,7 +24,8 @@ type Props = { today: string; now: Slot; start: string };
 const ate = (e: Entry, shown?: string) => (e.skip ? "건너뛰었어요" : `${e.foods.length && (e.menu !== shown || !asPlanned(e)) ? `${entryText(e)} ` : ""}먹었어요`);
 
 export function Today(props: Props) {
-  return <Gate>{(p, demo) => <Body {...props} profile={p} demo={demo} />}</Gate>;
+  const today = useToday(props.today), moved = today !== props.today, start = moved && (props.start === props.today || weekStart(props.start) !== weekStart(today)) ? today : props.start;
+  return <Gate>{(p, demo) => <Body key={today + start} today={today} start={start} now={moved ? currentSlot(hourKst()) : props.now} profile={p} demo={demo} />}</Gate>;
 }
 
 function Body({ today, now, start, profile, demo }: Props & { profile: Profile; demo: boolean }) {

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useToday } from "@/lib/today";
 import Link from "next/link";
 import { GROUPS, wrapName } from "@/lib/menus";
 import { addDays, label } from "@/lib/date";
@@ -16,7 +17,7 @@ import { Goal } from "./Goal";
 import { Nutrients, slotIcon } from "./parts";
 
 type Props = { today: string; start: string };
-export const LogDay = (props: Props) => <Gate>{(p, demo) => <Body {...props} p={p} demo={demo} />}</Gate>;
+export function LogDay(props: Props) { const today = useToday(props.today), start = props.start === props.today ? today : props.start; return <Gate>{(p, demo) => <Body key={start + today} today={today} start={start} p={p} demo={demo} />}</Gate>; }
 
 function Body({ today, start, p, demo }: Props & { p: Profile; demo: boolean }) {
   const [day, setDay] = useState(start), [log] = useLog(), [picks] = usePicks(), [goal] = useGoal(), showKcal = useKcal(p);

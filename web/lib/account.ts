@@ -9,6 +9,7 @@ import type { Json, Local, Synced } from "./sync";
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://vvnbwfkmjaxgwjfrrbvk.supabase.co";
 const KEY = process.env.NEXT_PUBLIC_SUPABASE_KEY || "sb_publishable_euxWhCbSijGQmKVjqc5imQ_sxpbcxJ_";
 const AUTH = "mealmap.auth";
+export const REST = { url: URL_, key: KEY };
 export const CONSENT_VERSION = "2026-12-24";
 
 export type Me = { id: string; name: string; email: string; via: string };
@@ -35,19 +36,21 @@ const wipe = () => { for (const k of [...LOCAL_KEYS, "taste", "sync"]) writeRaw(
 /** 이 기기에 아직 계정과 잇지 않은 기록이 있는지 */
 const hasLocal = () => Object.values(toDocs(local())).some((v) => (Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.keys(v).length : false));
 
+const hadLogin = () => { try { return !!localStorage.getItem(AUTH); } catch { return false; /* 저장이 막힌 브라우저 */ } };
 /** 앱을 켤 때 한 번. 로그인한 적이 없으면 아무것도 내려받지 않는다(force = 로그인 화면). */
 export async function startAccount(force = false) {
-  let had = false; try { had = !!localStorage.getItem(AUTH); } catch { /* 저장이 막힌 브라우저 */ }
+  const had = hadLogin();
   if (started || (!had && !force)) return;
   started = true; put({ step: "wait" });
   try {
     const c = await sb();
     // 이 안에서 c를 기다리면 서로 막히므로 다음 차례로 넘긴다
     c.auth.onAuthStateChange((_, session) => { const u = session?.user; setTimeout(() => void enter(u ? toMe(u) : null), 0); });
-  } catch { started = false; client = null; put({ step: "out" }); }
+  } catch { started = false; client = null; put(had ? { step: "wait", state: "offline" } : { step: "out" }); }
 }
 async function enter(me: Me | null) {
-  if (!me) return put({ step: "out", me: null, health: false });
+  // 로그인한 적이 있는데 끊겨서 확인하지 못한 것은 로그아웃이 아니다
+  if (!me) return put(hadLogin() ? { step: "wait", state: "offline", me: null, health: false } : { step: "out", state: "ok", me: null, health: false });
   if (now.me?.id === me.id && now.step !== "wait" && now.step !== "out") return;
   put({ me, step: "wait" }); await check();
 }
@@ -144,10 +147,17 @@ async function recheck() {
   const kinds = (data as { kind: string }[]).map((x) => x.kind);
   if (!kinds.includes("basic")) put({ step: "consent", health: false }); else put({ health: kinds.includes("health") });
 }
+let later: ReturnType<typeof setTimeout> | undefined;
+/** 끊긴 동안 확인하지 못한 로그인을 잇는다. 로그인 도구가 실패를 잠시 기억하므로 될 때까지 몇 번 더 본다. */
+async function resume(left = 12): Promise<void> {
+  clearTimeout(later);
+  try { const { data } = await (await sb()).auth.getSession(); if (data.session) return await enter(toMe(data.session.user)); } catch { /* 아직 끊겨 있음 */ }
+  if (left > 0 && now.step === "wait" && !now.me && hadLogin()) later = setTimeout(() => void resume(left - 1), 8000);
+}
 /** 기기에 무엇을 적으면 잠시 뒤 올리고, 화면으로 돌아오면 다른 기기 것을 받는다 */
 export function watch(): () => void {
   const off = onWrite((key) => { if (hold || now.step !== "in" || !LOCAL_KEYS.includes(key)) return; clearTimeout(timer); timer = setTimeout(() => void sync(false), 1200); });
-  const back = () => { if (document.visibilityState === "visible") { if (now.step === "in") void sync(true); else if (now.step === "wait" && now.me) void check(); } else if (now.step === "in") { clearTimeout(timer); void sync(false); } };
+  const back = () => { if (document.visibilityState === "visible") { if (now.step === "in") void sync(true); else if (now.step === "wait") void (now.me ? check() : started ? resume() : startAccount()); } else if (now.step === "in") { clearTimeout(timer); void sync(false); } };
   document.addEventListener("visibilitychange", back); window.addEventListener("online", back);
   return () => { off(); document.removeEventListener("visibilitychange", back); window.removeEventListener("online", back); };
 }

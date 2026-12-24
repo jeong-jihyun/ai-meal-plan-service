@@ -5,11 +5,12 @@ import { comma } from "@/lib/foods";
 import { lastWeek, reportText } from "@/lib/log";
 import type { Profile } from "@/lib/profile";
 import { useKcal, useLog } from "@/lib/store";
+import { useToday } from "@/lib/today";
 import { DemoBar, Gate } from "../Gate";
 import { Bars } from "./Bars";
 import { Head } from "./parts";
 
-export const LogWeek = ({ today }: { today: string }) => <Gate>{(p, demo) => (demo ? <DemoBar /> : <Body today={today} p={p} />)}</Gate>;
+export function LogWeek(props: { today: string }) { const today = useToday(props.today); return <Gate>{(p, demo) => (demo ? <DemoBar /> : <Body key={today} today={today} p={p} />)}</Gate>; }
 function Body({ today, p }: { today: string; p: Profile }) {
   const [log] = useLog(), showKcal = useKcal(p), [msg, setMsg] = useState(""), [show, setShow] = useState(false), w = lastWeek(log, today), text = reportText(log, today, showKcal);
   async function share() {

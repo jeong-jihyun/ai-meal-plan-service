@@ -22,7 +22,9 @@
     "/menu/d2",
     "/news",
     "/login",
-    "/privacy"
+    "/privacy",
+    "/feedback",
+    "/admin"
   ],
   "mock": {
     "/api/news": "tests/fixtures/news.json"

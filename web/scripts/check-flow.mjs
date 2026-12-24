@@ -4,7 +4,7 @@ const base = process.argv[2] ?? "http://localhost:3000";
 const b = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const errs = []; let bad = 0;
 const ok = (n, v) => { if (!v) bad++; console.log(v ? "✅" : "❌", n); };
-const p = await (await b.newContext({ viewport: { width: 390, height: 844 } })).newPage();
+const p = await (await b.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 } })).newPage();
 p.setDefaultTimeout(8000);
 p.on("pageerror", (e) => errs.push(e.message)); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
 const btn = (name) => p.getByRole("button", { name, exact: true });
@@ -174,7 +174,7 @@ await p.reload(); await p.getByRole("button", { name: "다음 주" }).click(); a
 await btn(names[0] + " 다시 넣기").click(); await btn(names[1] + " 다시 넣기").click(); ok("뺀 재료를 다시 넣음", (await good(names[0]).count()) === 1 && (await sum()).startsWith(`${all0}개`));
 await btn(names[0] + " 목록에서 빼기").click(); ok("키보드로도 빼고 되돌림", await p.waitForFunction(() => document.activeElement?.textContent === "되돌리기").then(() => true, () => false)); await btn("되돌리기").click();
 {
-  const t = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, storageState: await p.context().storageState() })).newPage(), cdp = await t.context().newCDPSession(t);
+  const t = await (await b.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, storageState: await p.context().storageState() })).newPage(), cdp = await t.context().newCDPSession(t);
   await t.goto(base + "/shop"); await t.getByRole("button", { name: "다음 주" }).click(); const r = t.locator(".swipe > li").first(), n = await r.locator("b").innerText(); await r.scrollIntoViewIfNeeded(); const c = await r.boundingBox(), y = c.y + c.height / 2;
   const touch = (type, x, yy = y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: yy }] });
   await r.tap(); await t.waitForTimeout(400); const tapped = (await r.locator("b").innerText()) === n && (await r.locator("input").isChecked()); await r.tap(); await t.waitForTimeout(400);

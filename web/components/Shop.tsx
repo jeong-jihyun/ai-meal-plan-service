@@ -7,12 +7,13 @@ import type { Profile } from "@/lib/profile";
 import { AISLES, amount, missing, shareText, shoppingList } from "@/lib/shopping";
 import type { Item, Mark, ShopState, Use } from "@/lib/shopping";
 import { useLog, usePicks, useShop } from "@/lib/store";
+import { useToday } from "@/lib/today";
 import { DemoBar, Gate } from "./Gate";
 import { Icon } from "./icons";
 import { Swipe } from "./Swipe";
 import { WordInput } from "./WordInput";
 
-export const Shop = ({ today }: { today: string }) => <Gate>{(p, demo) => <Body today={today} p={p} demo={demo} />}</Gate>;
+export function Shop(props: { today: string }) { const today = useToday(props.today); return <Gate>{(p, demo) => <Body key={today} today={today} p={p} demo={demo} />}</Gate>; }
 const when = (u: Use) => `${WEEKDAYS[weekdayIndex(u.date)]} ${SLOTS.find((s) => s.id === u.slot)!.name}`;
 
 /** "목 점심, 토 저녁 외 2끼" */

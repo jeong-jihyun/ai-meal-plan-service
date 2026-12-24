@@ -10,10 +10,14 @@ import { clearAll } from "@/lib/store";
 import { AccountCard } from "./account/Card";
 import { DemoBar, Gate } from "./Gate";
 import { useAccount } from "@/lib/account";
+import { useAdmin } from "@/lib/admin";
+import { Icon } from "./icons";
 import { KcalSwitch } from "./KcalSwitch";
 import { Review } from "./Review";
 
 export const My = () => <Gate>{(p, demo) => <Body p={p} demo={demo} />}</Gate>;
+
+const More = () => <section className="panel links"><Link href="/feedback">의견 보내기<Icon name="right" size={18} /></Link>{useAdmin() && <Link href="/admin">운영<Icon name="right" size={18} /></Link>}</section>;
 
 function Body({ p, demo }: { p: Profile; demo: boolean }) {
   const [ask, setAsk] = useState(false), signedIn = useAccount().step === "in";
@@ -31,6 +35,7 @@ function Body({ p, demo }: { p: Profile; demo: boolean }) {
       <DemoBar />
       <AccountCard />
       <section className="panel"><h2>화면 설정</h2><KcalSwitch /></section>
+      <More />
     </div>
   );
   return (
@@ -59,6 +64,7 @@ function Body({ p, demo }: { p: Profile; demo: boolean }) {
         </section>
         <section className="panel"><h2>내가 볼 수 있는 메뉴</h2><Review profile={p} /></section>
       {!p.quiet && <section className="panel"><h2>화면 설정</h2><KcalSwitch /></section>}
+      <More />
       {!signedIn && <section className="panel">
         <h2>내 기록 지우기</h2>
         <p className="muted">설정과 먹은 끼니 기록은 이 기기에만 있어요.</p>

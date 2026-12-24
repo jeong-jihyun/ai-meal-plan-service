@@ -22,7 +22,7 @@ const problems = [];
 const shots = {};
 
 for (const [w, h] of sizes) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+  const ctx = await browser.newContext({ serviceWorkers: "block", viewport: { width: w, height: h } });
   // 설정(layout-check.config.json)의 localStorage 값을 미리 넣어, 처음 설정을 마친 상태로 본다.
   if (cfg.localStorage) await ctx.addInitScript((v) => { for (const [k, x] of Object.entries(v)) if (localStorage.getItem(k) === null) localStorage.setItem(k, x); }, cfg.localStorage);
   // 바깥에서 받아 오는 자료는 저장해 둔 예시로 바꿔, 언제 돌려도 같은 화면을 본다(내 PC에서 볼 때만).
@@ -73,7 +73,7 @@ for (const [w, h] of sizes) {
 }
 
 // 크기별 한눈에 보기 사진(sheet-<폭>.png)
-const sheetCtx = await browser.newContext({ viewport: { width: 1600, height: 900 } });
+const sheetCtx = await browser.newContext({ serviceWorkers: "block", viewport: { width: 1600, height: 900 } });
 const sp = await sheetCtx.newPage();
 for (const [w] of sizes) {
   const col = w <= 400 ? 5 : 3;

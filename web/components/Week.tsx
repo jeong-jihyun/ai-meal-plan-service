@@ -1,4 +1,5 @@
 "use client";
+import { useToday } from "@/lib/today";
 import { useState } from "react";
 import { SLOTS, wrapName } from "@/lib/menus";
 import { WEEKDAYS, addDays, shortLabel, weekStart, weekdayIndex } from "@/lib/date";
@@ -9,7 +10,8 @@ import { about, menuKcal } from "@/lib/foods";
 import { useKcal, useMyKcal, usePicks } from "@/lib/store";
 import { DemoBar, Gate } from "./Gate";
 
-export function Week({ today }: { today: string }) {
+export function Week(props: { today: string }) {
+  const today = useToday(props.today);
   return <Gate>{(p, demo) => <Body today={today} profile={p} demo={demo} />}</Gate>;
 }
 
