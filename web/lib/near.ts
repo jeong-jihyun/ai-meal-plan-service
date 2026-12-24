@@ -25,6 +25,8 @@ async function docs(get: Get, path: string, q: Record<string, string | number>):
   if (status === 200) return Array.isArray(b?.documents) ? b.documents : [];
   throw new Stop(status === 429 || b?.code === -10 ? "full" : status === 401 || status === 403 ? "key" : "fail");
 }
+/** 식단을 대신하기 어려운 가게: 횟집(날것), 아이스크림, 술집 */
+const SKIP = /> 회$|횟집|세꼬시|아이스크림|> 술집/;
 const link = (u = "") => (/^https?:\/\/place\.map\.kakao\.com\/\d+$/.test(u) ? u.replace("http:", "https:") : "");
 export async function findNear(ask: Ask, get: Get): Promise<NearOk | { error: NearError }> {
   try {
@@ -39,7 +41,7 @@ export async function findNear(ask: Ask, get: Get): Promise<NearOk | { error: Ne
     const used = new Set<string>();
     return { place, found: ask.eats.map((e, i) => {
       // 이름이나 분류로 그 음식을 내세운 가게가 있으면 그곳만, 없으면 가까운 두 곳만 '확인해 보세요'로 보여 준다
-      const near = all[i].flatMap((d): Spot[] => (d.id && d.place_name ? [{ id: d.id, name: d.place_name, kind: (d.category_name ?? "").split(" > ").at(-1) ?? "", far: Number(d.distance) || 0, address: d.road_address_name || d.address_name || "", phone: d.phone ?? "", url: link(d.place_url), sure: e.match.some((w) => `${d.place_name} ${d.category_name}`.includes(w)) }] : []))
+      const near = all[i].flatMap((d): Spot[] => (d.id && d.place_name && !SKIP.test(`${d.place_name} ${d.category_name ?? ""}`) ? [{ id: d.id, name: d.place_name, kind: (d.category_name ?? "").split(" > ").at(-1) ?? "", far: Number(d.distance) || 0, address: d.road_address_name || d.address_name || "", phone: d.phone ?? "", url: link(d.place_url), sure: e.match.some((w) => `${d.place_name} ${d.category_name}`.includes(w)) }] : []))
         .filter((s) => !used.has(s.id)).sort((a, b) => a.far - b.far), sure = near.filter((s) => s.sure), spots = sure.length ? sure.slice(0, 3) : near.slice(0, 2);
       spots.forEach((s) => used.add(s.id)); return { eat: e.id, spots };
     }) };

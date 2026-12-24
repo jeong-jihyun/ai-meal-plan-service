@@ -30,14 +30,14 @@ export const EATS: Eat[] = [
   e("makguksu", "막국수", "막국수,메밀,소바", "buckwheat", "wheat,egg,soy,sesame,pork", "l5,l10"),
   e("friedrice", "김치볶음밥", "볶음밥,분식,김밥", "", "egg,soy,wheat,pork,shrimp,sesame", "l6"),
   e("pasta", "파스타", "파스타,이탈리안,스파게티", "wheat", "milk,egg,tomato,shellfish,shrimp", "l7"),
-  e("grilledfish", "생선구이", "생선,해물,고등어", "", "mackerel,soy,wheat,squid", "l12,d2,d12"),
+  e("grilledfish", "생선구이", "생선구이,고등어,코다리,갈치,화덕", "", "mackerel,soy,wheat,squid", "l12,d2,d12"),
   e("stew", "된장찌개", "된장,찌개,청국장", "soy", "wheat,shellfish,beef,pork", "d2"),
   e("seaweed", "미역국", "미역", "", "beef,soy,wheat,shellfish,sesame", "d3"),
   e("bossam", "보쌈", "보쌈,수육,족발", "pork", "shrimp,soy,wheat,sesame", "l5,d4"),
   e("hotpot", "버섯전골", "버섯,전골,샤브", "", "beef,soy,wheat,egg", "d5"),
   e("chickensoup", "닭곰탕", "닭곰탕,삼계탕,닭한마리,닭요리", "chicken", "wheat,soy", "d6"),
   e("squid", "오징어볶음", "오징어,낙지,쭈꾸미,주꾸미", "squid", "soy,wheat,sesame,shellfish", "d7"),
-  e("codsoup", "대구탕", "대구,생선,해물,매운탕,복어", "", "soy,wheat,shrimp,shellfish", "d9"),
+  e("codsoup", "대구탕", "대구탕,매운탕,생선탕,생태,동태", "", "soy,wheat,shrimp,shellfish", "d9"),
   e("jjimdak", "찜닭", "찜닭,닭갈비,닭요리", "chicken", "soy,wheat,sesame", "d8,d13"),
 ];
 export const eatById = (id: unknown) => EATS.find((x) => x.id === id);

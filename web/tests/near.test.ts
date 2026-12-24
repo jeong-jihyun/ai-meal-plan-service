@@ -44,6 +44,10 @@ test("딱 맞는 가게가 없으면 가까운 두 곳만 확인하라고 보여
   const r = await findNear(parseAsk({ eats: ["barley"], radius: 1000, x: 127.1, y: 37.3 })!, async () => ({ status: 200, body: { documents: [doc("1", "오리집", "오리", 300), doc("2", "고깃집", "육류", 100), doc("3", "한식집", "한식", 200)] } }));
   assert.ok("found" in r); assert.deepEqual(r.found[0].spots.map((s) => [s.id, s.sure]), [["2", false], ["3", false]]);
 });
+test("횟집, 아이스크림, 술집은 권하지 않는다", async () => {
+  const r = await findNear(parseAsk({ eats: ["codsoup", "yogurt"], radius: 1000, x: 127.1, y: 37.3 })!, async () => ({ status: 200, body: { documents: [doc("1", "회뜨는집", "한식 > 해물,생선 > 회", 50), doc("2", "요거트아이스크림집", "간식 > 아이스크림", 60), doc("3", "오징어랑세꼬시", "한식", 70), doc("4", "매운탕집", "한식 > 해물,생선", 80), doc("5", "포차", "술집", 90)] } }));
+  assert.ok("found" in r); assert.deepEqual(r.found.map((f) => f.spots.map((s) => s.id)), [["4"], []]);
+});
 test("못 찾은 위치, 막힌 키, 한도 넘음을 구분한다", async () => {
   const ask = parseAsk({ eats: ["pasta"], radius: 500, text: "없는 곳" })!, by = (status: number, body: unknown) => findNear(ask, async () => ({ status, body }));
   assert.deepEqual(await by(200, { documents: [] }), { error: "where" }); assert.deepEqual(await by(403, {}), { error: "key" }); assert.deepEqual(await by(400, { code: -10 }), { error: "full" }); assert.deepEqual(await by(429, null), { error: "full" }); assert.deepEqual(await by(500, null), { error: "fail" });
