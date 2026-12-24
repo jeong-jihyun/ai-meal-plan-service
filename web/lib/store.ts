@@ -45,6 +45,11 @@ export function useFlag(key: string): [boolean, (v: boolean) => void] {
   return [raw === "1", useCallback((v: boolean) => write(key, v ? "1" : "0"), [key])];
 }
 
+/** 글자 하나를 이 기기에만 둔다(서버와 맞추지 않음). 빈 글자는 지운다. */
+export function useText(key: string): [string, (v: string) => void] {
+  const raw = useSyncExternalStore(subscribe, () => read(key), () => null);
+  return [raw ?? "", useCallback((v: string) => writeRaw(key, v || null), [key])];
+}
 const useParsed = <T,>(key: string, parse: (raw: string | null) => T): [T, (v: T) => void] => {
   const raw = useSyncExternalStore(subscribe, () => read(key), () => null);
   return [useMemo(() => parse(raw), [raw, parse]), useCallback((v: T) => write(key, JSON.stringify(v)), [key])];

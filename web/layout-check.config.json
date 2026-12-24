@@ -24,10 +24,12 @@
     "/login",
     "/privacy",
     "/feedback",
-    "/admin"
+    "/admin",
+    "/near?slot=lunch"
   ],
   "mock": {
-    "/api/news": "tests/fixtures/news.json"
+    "/api/news": "tests/fixtures/news.json",
+    "/api/near": "tests/fixtures/near.json"
   },
   "sizes": [
     [
@@ -55,6 +57,7 @@
     "mealmap:searches": "[\"국밥\",\"아메리카노\",\"두부조림\"]",
     "mealmap:goal": "1800",
     "mealmap:foods": "[{\"name\": \"엄마표 된장국\", \"unit\": \"한 그릇 300g\", \"kcal\": 120, \"nut\": {\"c\": 9, \"p\": 8, \"f\": 4}}]",
-    "mealmap:sets": "[{\"name\": \"평일 아침\", \"foods\": [{\"name\": \"그릭요거트\", \"qty\": 1, \"kcal\": 130, \"nut\": {\"c\": 8, \"p\": 14, \"f\": 5}}, {\"name\": \"바나나\", \"qty\": 1, \"kcal\": 90, \"nut\": {\"c\": 23, \"p\": 1, \"f\": 0}}]}]"
+    "mealmap:sets": "[{\"name\": \"평일 아침\", \"foods\": [{\"name\": \"그릭요거트\", \"qty\": 1, \"kcal\": 130, \"nut\": {\"c\": 8, \"p\": 14, \"f\": 5}}, {\"name\": \"바나나\", \"qty\": 1, \"kcal\": 90, \"nut\": {\"c\": 23, \"p\": 1, \"f\": 0}}]}]",
+    "mealmap:work": "분당구 예시로 1"
   }
 }

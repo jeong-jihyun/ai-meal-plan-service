@@ -32,7 +32,7 @@ const toMe = (u: User): Me => {
 const local = (): Local => Object.fromEntries(LOCAL_KEYS.map((k) => [k, readRaw(k)]));
 const synced = (): Synced | null => parseSynced(readRaw("sync"));
 const keep = (s: Synced) => writeRaw("sync", JSON.stringify(s));
-const wipe = () => { for (const k of [...LOCAL_KEYS, "taste", "sync"]) writeRaw(k, null); };
+const wipe = () => { for (const k of [...LOCAL_KEYS, "taste", "work", "sync"]) writeRaw(k, null); };
 /** 이 기기에 아직 계정과 잇지 않은 기록이 있는지 */
 const hasLocal = () => Object.values(toDocs(local())).some((v) => (Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.keys(v).length : false));
 

@@ -187,6 +187,26 @@ await btn(names[0] + " 목록에서 빼기").click(); ok("키보드로도 빼고
   await t.context().close();
 }
 
+// 근처에서 먹기: 카카오 대신 저장해 둔 예시로 답한다
+{
+  const { readFileSync } = await import("node:fs"), file = JSON.parse(readFileSync("tests/fixtures/near.json", "utf8")), asks = []; let mode = "ok";
+  const c = await b.newContext({ serviceWorkers: "block", viewport: { width: 390, height: 844 }, storageState: await p.context().storageState(), geolocation: { latitude: 37.36713, longitude: 127.10629 }, permissions: ["geolocation"] }), n = await c.newPage(); n.setDefaultTimeout(8000);
+  await c.route("**/api/near", (r) => { const a = r.request().postDataJSON(); asks.push(a); return mode === "ok" ? r.fulfill({ json: { place: a.text ? file.place : null, found: file.found.filter((f) => a.eats.includes(f.eat)) } }) : r.fulfill({ status: mode === "where" ? 200 : 502, json: { error: mode } }); });
+  const say = (t) => n.getByText(t).first().waitFor().then(() => true, () => false), b2 = (name) => n.getByRole("button", { name, exact: true });
+  await n.goto(base + "/"); await n.getByRole("link", { name: /근처에서 먹기/ }).click(); await n.getByRole("heading", { level: 1, name: "근처에서 먹기" }).waitFor(); ok("오늘 화면에서 근처에서 먹기로 감", true);
+  await b2("점심").click(); await n.waitForTimeout(300); ok("회사를 적기 전에는 아무것도 보내지 않음", !asks.length);
+  await n.getByLabel("회사 주소나 건물 이름").fill("분당구 예시로 1"); await b2("찾기").click(); await n.locator(".eat-out").first().waitFor(); ok("회사를 적으면 점심에 맞는 음식점이 나옴", asks.at(-1).text === "분당구 예시로 1" && (await n.locator(".eat-out li").count()) > 3 && (await say("예시빌딩")));
+  ok("보내는 것은 음식 번호와 위치뿐", Object.keys(asks.at(-1)).sort().join() === "eats,radius,text"); const lunch = asks.at(-1).eats.join();
+  await b2("저녁").click(); await n.waitForTimeout(500); ok("저녁을 고르면 저녁에 맞게 다시 찾음", asks.at(-1).eats.join() !== lunch); await b2("아침").click(); await n.waitForTimeout(500); ok("아침도 찾음", (await n.locator(".eat-out").count()) > 0);
+  ok("위치는 카카오맵으로 열림", /^https:\/\/place\.map\.kakao\.com\/\d+$/.test(await n.locator(".eat-out li a").first().getAttribute("href")));
+  await b2("500m 안").click(); await n.waitForTimeout(400); ok("거리를 바꿈", asks.at(-1).radius === 500);
+  await b2("지금 있는 곳에서").click(); await say("내 위치 근처"); await n.waitForTimeout(400); ok("지금 있는 곳은 뭉뚱그려 보내고 저장하지 않음", asks.at(-1).x === 127.106 && asks.at(-1).y === 37.367 && !asks.at(-1).text && !(await n.evaluate(() => JSON.stringify(localStorage))).includes("127.10"));
+  await n.reload(); await n.locator(".eat-out").first().waitFor(); ok("다시 열면 회사를 기억함", asks.at(-1).text === "분당구 예시로 1");
+  mode = "where"; await b2("2km 안").click(); ok("위치를 못 찾으면 알려 줌", await say("이 위치를 찾지 못했어요")); mode = "key"; await b2("500m 안").click(); ok("준비 전이면 알려 줌", await say("음식점 찾기를 준비하고")); mode = "ok"; await b2("다시 찾기").click(); ok("다시 찾기", await n.locator(".eat-out").first().waitFor().then(() => true, () => false));
+  await b2("회사 바꾸기").click(); await b2("회사 지우기").click(); ok("회사를 지우면 남지 않음", (await n.evaluate(() => localStorage.getItem("mealmap:work"))) === null && (await n.getByLabel("회사 주소나 건물 이름").isVisible()));
+  await c.clearPermissions(); await b2("지금 있는 곳에서 찾기").click(); ok("위치를 막아 두면 방법을 알려 줌", await say(/위치를 허용하거나|알아내지 못했어요/)); await c.close();
+}
+
 // 6. 건강 식단 뉴스 (저장해 둔 예시로, 그다음 못 불러온 경우)
 let feed = await (await import("node:fs/promises")).readFile(new URL("../tests/fixtures/news.json", import.meta.url), "utf8");
 await p.route("**/api/news", (r) => r.fulfill({ body: feed, contentType: "application/json" }));

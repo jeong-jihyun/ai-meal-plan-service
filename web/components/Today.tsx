@@ -112,6 +112,7 @@ function Body({ today, now, start, profile, demo }: Props & { profile: Profile; 
             );
           })}
         </section>
+        <Link className="card near-link" href={`/near?slot=${open}`}><span><b>근처에서 먹기</b><small>내 식단에 맞는 음식점을 회사 근처에서 찾아요</small></span><Icon name="right" size={18} /></Link>
         <div className="card day-foot">{showKcal && sum > 0 && <p className="groups sum">이날 식단 합계 약 {about(sum)}kcal</p>}
         <p className="groups">{lack.length ? `비어 있는 식품군: ${lack.join(", ")}` : "다섯 가지 식품군이 모두 들어 있어요."}</p></div>
       </div>

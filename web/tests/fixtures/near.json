@@ -1,0 +1,778 @@
+{
+ "place": {
+  "name": "예시빌딩",
+  "address": "경기 성남시 분당구 예시로 1"
+ },
+ "found": [
+  {
+   "eat": "yogurt",
+   "spots": [
+    {
+     "id": "1",
+     "name": "예시식당 1",
+     "kind": "한식",
+     "far": 120,
+     "address": "경기 성남시 분당구 예시로1번길 4",
+     "phone": "",
+     "url": "https://place.map.kakao.com/1",
+     "sure": true
+    },
+    {
+     "id": "2",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 1",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로2번길 5",
+     "phone": "",
+     "url": "https://place.map.kakao.com/2",
+     "sure": false
+    },
+    {
+     "id": "3",
+     "name": "예시네 1",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로3번길 6",
+     "phone": "",
+     "url": "https://place.map.kakao.com/3",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "porridge",
+   "spots": [
+    {
+     "id": "11",
+     "name": "예시식당 2",
+     "kind": "한식",
+     "far": 150,
+     "address": "경기 성남시 분당구 예시로11번길 14",
+     "phone": "",
+     "url": "https://place.map.kakao.com/11",
+     "sure": true
+    },
+    {
+     "id": "12",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 2",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로12번길 15",
+     "phone": "",
+     "url": "https://place.map.kakao.com/12",
+     "sure": false
+    },
+    {
+     "id": "13",
+     "name": "예시네 2",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로13번길 16",
+     "phone": "",
+     "url": "https://place.map.kakao.com/13",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "toast",
+   "spots": [
+    {
+     "id": "21",
+     "name": "예시식당 3",
+     "kind": "한식",
+     "far": 180,
+     "address": "경기 성남시 분당구 예시로21번길 24",
+     "phone": "",
+     "url": "https://place.map.kakao.com/21",
+     "sure": true
+    },
+    {
+     "id": "22",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 3",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로22번길 25",
+     "phone": "",
+     "url": "https://place.map.kakao.com/22",
+     "sure": false
+    },
+    {
+     "id": "23",
+     "name": "예시네 3",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로23번길 26",
+     "phone": "",
+     "url": "https://place.map.kakao.com/23",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "sandwich",
+   "spots": [
+    {
+     "id": "31",
+     "name": "예시식당 4",
+     "kind": "한식",
+     "far": 210,
+     "address": "경기 성남시 분당구 예시로31번길 34",
+     "phone": "",
+     "url": "https://place.map.kakao.com/31",
+     "sure": true
+    },
+    {
+     "id": "32",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 4",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로32번길 35",
+     "phone": "",
+     "url": "https://place.map.kakao.com/32",
+     "sure": false
+    },
+    {
+     "id": "33",
+     "name": "예시네 4",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로33번길 36",
+     "phone": "",
+     "url": "https://place.map.kakao.com/33",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "salad",
+   "spots": [
+    {
+     "id": "41",
+     "name": "예시식당 5",
+     "kind": "한식",
+     "far": 240,
+     "address": "경기 성남시 분당구 예시로41번길 44",
+     "phone": "",
+     "url": "https://place.map.kakao.com/41",
+     "sure": true
+    },
+    {
+     "id": "42",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 5",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로42번길 45",
+     "phone": "",
+     "url": "https://place.map.kakao.com/42",
+     "sure": false
+    },
+    {
+     "id": "43",
+     "name": "예시네 5",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로43번길 46",
+     "phone": "",
+     "url": "https://place.map.kakao.com/43",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "barley",
+   "spots": [
+    {
+     "id": "51",
+     "name": "예시식당 6",
+     "kind": "한식",
+     "far": 270,
+     "address": "경기 성남시 분당구 예시로51번길 54",
+     "phone": "",
+     "url": "https://place.map.kakao.com/51",
+     "sure": true
+    },
+    {
+     "id": "52",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 6",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로52번길 55",
+     "phone": "",
+     "url": "https://place.map.kakao.com/52",
+     "sure": false
+    },
+    {
+     "id": "53",
+     "name": "예시네 6",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로53번길 56",
+     "phone": "",
+     "url": "https://place.map.kakao.com/53",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "homemeal",
+   "spots": [
+    {
+     "id": "61",
+     "name": "예시식당 7",
+     "kind": "한식",
+     "far": 300,
+     "address": "경기 성남시 분당구 예시로61번길 64",
+     "phone": "",
+     "url": "https://place.map.kakao.com/61",
+     "sure": true
+    },
+    {
+     "id": "62",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 7",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로62번길 65",
+     "phone": "",
+     "url": "https://place.map.kakao.com/62",
+     "sure": false
+    },
+    {
+     "id": "63",
+     "name": "예시네 7",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로63번길 66",
+     "phone": "",
+     "url": "https://place.map.kakao.com/63",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "bibimbap",
+   "spots": [
+    {
+     "id": "71",
+     "name": "예시식당 8",
+     "kind": "한식",
+     "far": 330,
+     "address": "경기 성남시 분당구 예시로71번길 74",
+     "phone": "",
+     "url": "https://place.map.kakao.com/71",
+     "sure": true
+    },
+    {
+     "id": "72",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 8",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로72번길 75",
+     "phone": "",
+     "url": "https://place.map.kakao.com/72",
+     "sure": false
+    },
+    {
+     "id": "73",
+     "name": "예시네 8",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로73번길 76",
+     "phone": "",
+     "url": "https://place.map.kakao.com/73",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "tofu",
+   "spots": [
+    {
+     "id": "81",
+     "name": "예시식당 9",
+     "kind": "한식",
+     "far": 360,
+     "address": "경기 성남시 분당구 예시로81번길 84",
+     "phone": "",
+     "url": "https://place.map.kakao.com/81",
+     "sure": true
+    },
+    {
+     "id": "82",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 9",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로82번길 85",
+     "phone": "",
+     "url": "https://place.map.kakao.com/82",
+     "sure": false
+    },
+    {
+     "id": "83",
+     "name": "예시네 9",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로83번길 86",
+     "phone": "",
+     "url": "https://place.map.kakao.com/83",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "salmon",
+   "spots": [
+    {
+     "id": "91",
+     "name": "예시식당 10",
+     "kind": "한식",
+     "far": 390,
+     "address": "경기 성남시 분당구 예시로91번길 94",
+     "phone": "",
+     "url": "https://place.map.kakao.com/91",
+     "sure": true
+    },
+    {
+     "id": "92",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 10",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로92번길 95",
+     "phone": "",
+     "url": "https://place.map.kakao.com/92",
+     "sure": false
+    },
+    {
+     "id": "93",
+     "name": "예시네 10",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로93번길 96",
+     "phone": "",
+     "url": "https://place.map.kakao.com/93",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "makguksu",
+   "spots": [
+    {
+     "id": "101",
+     "name": "예시식당 11",
+     "kind": "한식",
+     "far": 420,
+     "address": "경기 성남시 분당구 예시로101번길 104",
+     "phone": "",
+     "url": "https://place.map.kakao.com/101",
+     "sure": true
+    },
+    {
+     "id": "102",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 11",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로102번길 105",
+     "phone": "",
+     "url": "https://place.map.kakao.com/102",
+     "sure": false
+    },
+    {
+     "id": "103",
+     "name": "예시네 11",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로103번길 106",
+     "phone": "",
+     "url": "https://place.map.kakao.com/103",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "friedrice",
+   "spots": [
+    {
+     "id": "111",
+     "name": "예시식당 12",
+     "kind": "한식",
+     "far": 450,
+     "address": "경기 성남시 분당구 예시로111번길 114",
+     "phone": "",
+     "url": "https://place.map.kakao.com/111",
+     "sure": true
+    },
+    {
+     "id": "112",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 12",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로112번길 115",
+     "phone": "",
+     "url": "https://place.map.kakao.com/112",
+     "sure": false
+    },
+    {
+     "id": "113",
+     "name": "예시네 12",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로113번길 116",
+     "phone": "",
+     "url": "https://place.map.kakao.com/113",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "pasta",
+   "spots": [
+    {
+     "id": "121",
+     "name": "예시식당 13",
+     "kind": "한식",
+     "far": 480,
+     "address": "경기 성남시 분당구 예시로121번길 124",
+     "phone": "",
+     "url": "https://place.map.kakao.com/121",
+     "sure": true
+    },
+    {
+     "id": "122",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 13",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로122번길 125",
+     "phone": "",
+     "url": "https://place.map.kakao.com/122",
+     "sure": false
+    },
+    {
+     "id": "123",
+     "name": "예시네 13",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로123번길 126",
+     "phone": "",
+     "url": "https://place.map.kakao.com/123",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "grilledfish",
+   "spots": [
+    {
+     "id": "131",
+     "name": "예시식당 14",
+     "kind": "한식",
+     "far": 510,
+     "address": "경기 성남시 분당구 예시로131번길 134",
+     "phone": "",
+     "url": "https://place.map.kakao.com/131",
+     "sure": true
+    },
+    {
+     "id": "132",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 14",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로132번길 135",
+     "phone": "",
+     "url": "https://place.map.kakao.com/132",
+     "sure": false
+    },
+    {
+     "id": "133",
+     "name": "예시네 14",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로133번길 136",
+     "phone": "",
+     "url": "https://place.map.kakao.com/133",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "stew",
+   "spots": [
+    {
+     "id": "141",
+     "name": "예시식당 15",
+     "kind": "한식",
+     "far": 540,
+     "address": "경기 성남시 분당구 예시로141번길 144",
+     "phone": "",
+     "url": "https://place.map.kakao.com/141",
+     "sure": true
+    },
+    {
+     "id": "142",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 15",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로142번길 145",
+     "phone": "",
+     "url": "https://place.map.kakao.com/142",
+     "sure": false
+    },
+    {
+     "id": "143",
+     "name": "예시네 15",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로143번길 146",
+     "phone": "",
+     "url": "https://place.map.kakao.com/143",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "seaweed",
+   "spots": [
+    {
+     "id": "151",
+     "name": "예시식당 16",
+     "kind": "한식",
+     "far": 570,
+     "address": "경기 성남시 분당구 예시로151번길 154",
+     "phone": "",
+     "url": "https://place.map.kakao.com/151",
+     "sure": true
+    },
+    {
+     "id": "152",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 16",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로152번길 155",
+     "phone": "",
+     "url": "https://place.map.kakao.com/152",
+     "sure": false
+    },
+    {
+     "id": "153",
+     "name": "예시네 16",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로153번길 156",
+     "phone": "",
+     "url": "https://place.map.kakao.com/153",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "bossam",
+   "spots": [
+    {
+     "id": "161",
+     "name": "예시식당 17",
+     "kind": "한식",
+     "far": 600,
+     "address": "경기 성남시 분당구 예시로161번길 164",
+     "phone": "",
+     "url": "https://place.map.kakao.com/161",
+     "sure": true
+    },
+    {
+     "id": "162",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 17",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로162번길 165",
+     "phone": "",
+     "url": "https://place.map.kakao.com/162",
+     "sure": false
+    },
+    {
+     "id": "163",
+     "name": "예시네 17",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로163번길 166",
+     "phone": "",
+     "url": "https://place.map.kakao.com/163",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "hotpot",
+   "spots": [
+    {
+     "id": "171",
+     "name": "예시식당 18",
+     "kind": "한식",
+     "far": 630,
+     "address": "경기 성남시 분당구 예시로171번길 174",
+     "phone": "",
+     "url": "https://place.map.kakao.com/171",
+     "sure": true
+    },
+    {
+     "id": "172",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 18",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로172번길 175",
+     "phone": "",
+     "url": "https://place.map.kakao.com/172",
+     "sure": false
+    },
+    {
+     "id": "173",
+     "name": "예시네 18",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로173번길 176",
+     "phone": "",
+     "url": "https://place.map.kakao.com/173",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "chickensoup",
+   "spots": [
+    {
+     "id": "181",
+     "name": "예시식당 19",
+     "kind": "한식",
+     "far": 660,
+     "address": "경기 성남시 분당구 예시로181번길 184",
+     "phone": "",
+     "url": "https://place.map.kakao.com/181",
+     "sure": true
+    },
+    {
+     "id": "182",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 19",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로182번길 185",
+     "phone": "",
+     "url": "https://place.map.kakao.com/182",
+     "sure": false
+    },
+    {
+     "id": "183",
+     "name": "예시네 19",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로183번길 186",
+     "phone": "",
+     "url": "https://place.map.kakao.com/183",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "squid",
+   "spots": [
+    {
+     "id": "191",
+     "name": "예시식당 20",
+     "kind": "한식",
+     "far": 690,
+     "address": "경기 성남시 분당구 예시로191번길 194",
+     "phone": "",
+     "url": "https://place.map.kakao.com/191",
+     "sure": true
+    },
+    {
+     "id": "192",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 20",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로192번길 195",
+     "phone": "",
+     "url": "https://place.map.kakao.com/192",
+     "sure": false
+    },
+    {
+     "id": "193",
+     "name": "예시네 20",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로193번길 196",
+     "phone": "",
+     "url": "https://place.map.kakao.com/193",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "codsoup",
+   "spots": [
+    {
+     "id": "201",
+     "name": "예시식당 21",
+     "kind": "한식",
+     "far": 720,
+     "address": "경기 성남시 분당구 예시로201번길 204",
+     "phone": "",
+     "url": "https://place.map.kakao.com/201",
+     "sure": true
+    },
+    {
+     "id": "202",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 21",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로202번길 205",
+     "phone": "",
+     "url": "https://place.map.kakao.com/202",
+     "sure": false
+    },
+    {
+     "id": "203",
+     "name": "예시네 21",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로203번길 206",
+     "phone": "",
+     "url": "https://place.map.kakao.com/203",
+     "sure": true
+    }
+   ]
+  },
+  {
+   "eat": "jjimdak",
+   "spots": [
+    {
+     "id": "211",
+     "name": "예시식당 22",
+     "kind": "한식",
+     "far": 750,
+     "address": "경기 성남시 분당구 예시로211번길 214",
+     "phone": "",
+     "url": "https://place.map.kakao.com/211",
+     "sure": true
+    },
+    {
+     "id": "212",
+     "name": "이름이 아주 긴 예시 음식점 정자역 삼거리 본점 22",
+     "kind": "한정식",
+     "far": 640,
+     "address": "경기 성남시 분당구 예시로212번길 215",
+     "phone": "",
+     "url": "https://place.map.kakao.com/212",
+     "sure": false
+    },
+    {
+     "id": "213",
+     "name": "예시네 22",
+     "kind": "한식",
+     "far": 1250,
+     "address": "경기 성남시 분당구 예시로213번길 216",
+     "phone": "",
+     "url": "https://place.map.kakao.com/213",
+     "sure": true
+    }
+   ]
+  }
+ ]
+}
