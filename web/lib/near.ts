@@ -35,11 +35,12 @@ export async function findNear(ask: Ask, get: Get): Promise<NearOk | { error: Ne
       x = k.x; y = k.y; const address = k.road_address?.address_name || k.road_address_name || k.address_name || "";
       place = { name: k.place_name || k.road_address?.building_name || address, address };
     } else { x = String(ask.x); y = String(ask.y); }
-    const all = await Promise.all(ask.eats.map((e) => docs(get, "/v2/local/search/keyword.json", { query: e.name.split("·")[0], category_group_code: e.cafe ? "CE7" : "FD6", x, y, radius: ask.radius, sort: "distance", size: 15 })));
+    const all = await Promise.all(ask.eats.map((e) => docs(get, "/v2/local/search/keyword.json", { query: e.name.split("·")[0], category_group_code: e.cafe ? "CE7" : "FD6", x, y, radius: ask.radius, sort: "accuracy", size: 15 })));
     const used = new Set<string>();
     return { place, found: ask.eats.map((e, i) => {
-      const spots = all[i].flatMap((d): Spot[] => (d.id && d.place_name ? [{ id: d.id, name: d.place_name, kind: (d.category_name ?? "").split(" > ").at(-1) ?? "", far: Number(d.distance) || 0, address: d.road_address_name || d.address_name || "", phone: d.phone ?? "", url: link(d.place_url), sure: e.match.some((w) => `${d.place_name} ${d.category_name}`.includes(w)) }] : []))
-        .filter((s) => !used.has(s.id)).sort((a, b) => Number(b.sure) - Number(a.sure) || a.far - b.far).slice(0, 3);
+      // 이름이나 분류로 그 음식을 내세운 가게가 있으면 그곳만, 없으면 가까운 두 곳만 '확인해 보세요'로 보여 준다
+      const near = all[i].flatMap((d): Spot[] => (d.id && d.place_name ? [{ id: d.id, name: d.place_name, kind: (d.category_name ?? "").split(" > ").at(-1) ?? "", far: Number(d.distance) || 0, address: d.road_address_name || d.address_name || "", phone: d.phone ?? "", url: link(d.place_url), sure: e.match.some((w) => `${d.place_name} ${d.category_name}`.includes(w)) }] : []))
+        .filter((s) => !used.has(s.id)).sort((a, b) => a.far - b.far), sure = near.filter((s) => s.sure), spots = sure.length ? sure.slice(0, 3) : near.slice(0, 2);
       spots.forEach((s) => used.add(s.id)); return { eat: e.id, spots };
     }) };
   } catch (e) { return { error: e instanceof Stop ? e.why : "fail" }; }

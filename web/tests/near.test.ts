@@ -29,7 +29,7 @@ test("받은 말을 가려낸다", () => {
   for (const bad of [null, 1, {}, { ...ok, text: " " }, { ...ok, x: 0, y: 0 }, { ...ok, x: "127", y: "37" }, { ...ok, radius: 9000, text: "회사" }, { eats: ["아무거나"], radius: 500, text: "회사" }]) assert.equal(parseAsk(bad), null);
 });
 const doc = (id: string, name: string, kind: string, d: number, url = `http://place.map.kakao.com/${id}`) => ({ id, place_name: name, category_name: `음식점 > ${kind}`, distance: String(d), road_address_name: "길 1", place_url: url, x: "127.1", y: "37.3" });
-test("이름이나 분류가 맞는 곳을 먼저, 가까운 순서로, 같은 가게는 한 번만", async () => {
+test("이름이나 분류가 맞는 곳만, 가까운 순서로, 같은 가게는 한 번만", async () => {
   const seen: string[] = [], r = await findNear(parseAsk({ eats: ["bibimbap", "barley"], radius: 1000, text: "우리 회사" })!, async (p) => {
     const u = new URL(p, "http://x"), q = u.searchParams.get("query")!; seen.push(p);
     if (p.includes("address.json")) return { status: 200, body: { documents: [] } };
@@ -37,8 +37,12 @@ test("이름이나 분류가 맞는 곳을 먼저, 가까운 순서로, 같은 �
     assert.equal(u.searchParams.get("radius"), "1000");
     return { status: 200, body: { documents: q === "비빔밥" ? [doc("1", "가까운 한식집", "한식", 50), doc("3", "비빔밥집", "한식", 400), doc("2", "전주비빔밥", "한식", 200)] : [doc("2", "전주비빔밥", "한식", 200), doc("4", "보리밥집", "한식", 90, "javascript:alert(1)")] } };
   });
-  assert.ok("found" in r); assert.equal(r.place!.name, "우리 회사"); assert.deepEqual(r.found[0].spots.map((s) => [s.id, s.sure]), [["2", true], ["3", true], ["1", false]]);
+  assert.ok("found" in r); assert.equal(r.place!.name, "우리 회사"); assert.deepEqual(r.found[0].spots.map((s) => [s.id, s.sure]), [["2", true], ["3", true]]);
   assert.deepEqual(r.found[1].spots.map((s) => s.id), ["4"]); assert.equal(r.found[1].spots[0].url, ""); assert.equal(r.found[0].spots[0].url, "https://place.map.kakao.com/2"); assert.equal(seen.length, 4);
+});
+test("딱 맞는 가게가 없으면 가까운 두 곳만 확인하라고 보여 준다", async () => {
+  const r = await findNear(parseAsk({ eats: ["barley"], radius: 1000, x: 127.1, y: 37.3 })!, async () => ({ status: 200, body: { documents: [doc("1", "오리집", "오리", 300), doc("2", "고깃집", "육류", 100), doc("3", "한식집", "한식", 200)] } }));
+  assert.ok("found" in r); assert.deepEqual(r.found[0].spots.map((s) => [s.id, s.sure]), [["2", false], ["3", false]]);
 });
 test("못 찾은 위치, 막힌 키, 한도 넘음을 구분한다", async () => {
   const ask = parseAsk({ eats: ["pasta"], radius: 500, text: "없는 곳" })!, by = (status: number, body: unknown) => findNear(ask, async () => ({ status, body }));

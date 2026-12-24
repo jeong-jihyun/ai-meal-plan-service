@@ -46,7 +46,7 @@ function Body({ today, first, p, demo }: { today: string; first: EatSlot; p: Pro
   const save = () => { const t = text.trim(); if (t.length < 2) return setWarn("회사 주소나 건물 이름을 적어 주세요."); setWork(t); setHere(null); setEdit(false); setWarn(""); setTurn(turn + 1); };
 
   const name = EAT_SLOTS.find((s) => s.id === slot)!.name, form = edit || (!work && !here), r = got?.key === key ? got.r : null, error = r && "error" in r ? r.error : null, ok = r && "found" in r ? r : null;
-  const rows = ok ? list.flatMap((w) => { const spots = ok.found.find((f) => f.eat === w.eat.id)?.spots ?? []; return spots.length ? [{ ...w, spots }] : []; }) : [];
+  const rows = ok ? list.flatMap((w) => { const spots = ok.found.find((f) => f.eat === w.eat.id)?.spots ?? []; return spots.length ? [{ ...w, spots }] : []; }).sort((a, b) => Number(b.spots[0].sure) - Number(a.spots[0].sure)) : [];
   return (
     <div className="narrow near">
       <header className="page-head"><div><p><Link href="/">오늘</Link></p><h1>근처에서 먹기</h1></div>
