@@ -27,7 +27,8 @@ export const GOODS: Record<string, [Aisle, number, string?, number?]> = {
 /** 어느 날 어느 끼니의 어떤 메뉴에 쓰는지. people이 바뀌면 필요한 양이 달라지므로 함께 적는다. */
 export type Use = { key: string; date: string; slot: Slot; menu: string };
 export type Item = { name: string; aisle: Aisle; uses: Use[]; check: string[] };
-export type Mark = { how: "bought" | "have"; uses: string[] };
+/** skip은 사지 않기로 하고 목록에서 뺀 것 */
+export type Mark = { how: "bought" | "have" | "skip"; uses: string[] };
 export type ShopState = { marks: Record<string, Mark>; extra: { name: string; done: boolean }[] };
 export const EMPTY_SHOP: ShopState = { marks: {}, extra: [] };
 
@@ -61,7 +62,7 @@ export function amount(name: string, servings: number): string {
 export function parseShop(raw: string | null): ShopState {
   try {
     const v = JSON.parse(raw ?? "null"), marks: ShopState["marks"] = {};
-    for (const [k, m] of Object.entries((v?.marks ?? {}) as Record<string, Mark>)) if (["bought", "have"].includes(m?.how) && Array.isArray(m.uses)) marks[k] = m;
+    for (const [k, m] of Object.entries((v?.marks ?? {}) as Record<string, Mark>)) if (["bought", "have", "skip"].includes(m?.how) && Array.isArray(m.uses)) marks[k] = m;
     const extra = Array.isArray(v?.extra) ? v.extra.filter((x: unknown) => typeof (x as { name?: unknown })?.name === "string").map((x: { name: string; done?: boolean }) => ({ name: x.name.slice(0, 20), done: x.done === true })) : [];
     return { marks, extra };
   } catch { return EMPTY_SHOP; }

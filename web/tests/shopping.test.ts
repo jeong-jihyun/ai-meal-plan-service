@@ -39,3 +39,9 @@ test("보내는 글에 건강 정보가 없고, 깨진 저장값은 비운다", 
   assert.deepEqual(parseShop("{깨짐"), { marks: {}, extra: [] });
   assert.deepEqual(parseShop('{"marks":{"a":1},"extra":[3]}'), { marks: {}, extra: [] });
 });
+test("뺀 재료는 저장했다 읽어도 빠져 있고, 새 끼니에 필요해지면 다시 나온다", () => {
+  const { items } = shoppingList(weekPlan(W, EMPTY), EMPTY, W, none), item = items[0], raw = { marks: { [item.name]: { how: "skip", uses: item.uses.map((u) => u.key) } }, extra: [] };
+  const mark = parseShop(JSON.stringify(raw)).marks[item.name];
+  assert.equal(mark.how, "skip"); assert.equal(missing(item, mark).length, 0);
+  assert.equal(missing({ ...item, uses: [...item.uses, { ...item.uses[0], key: "새 끼니" }] }, mark).length, 1);
+});
