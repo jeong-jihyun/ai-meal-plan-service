@@ -153,17 +153,18 @@ await setP({ quiet: true }); await p.evaluate(() => localStorage.removeItem("mea
 await p.goto(base + "/shop"); await p.getByRole("button", { name: "다음 주" }).click(); await p.locator(".goods").first().waitFor();
 const sum = () => p.locator(".shop-sum b").innerText(), first = p.locator(".aisle .buy input").first(), item = (await first.getAttribute("aria-label")).replace(" 샀어요", "");
 ok("장보기: 병원에서 피하라고 한 재료가 없음", !(await p.locator(".good-name b").allInnerTexts()).some((x) => x.includes("두부")));
-await first.click(); await p.locator(".ready").getByText(item, { exact: true }).waitFor(); ok("산 재료가 준비한 재료로 옮겨짐", (await sum()).includes("1개 준비"));
-await p.locator(".have").first().click(); await p.locator(".ready").getByText("집에 있음").waitFor(); ok("집에 있는 재료 표시", (await sum()).includes("2개 준비"));
+const order = () => p.locator(".swipe:not(.extra) .good-name b").allInnerTexts(), before = await order();
+await p.locator(".swipe > li").first().locator(".uses").click(); await p.waitForTimeout(400); ok("줄을 누르면 체크만 되고 자리는 그대로", (await first.isChecked()) && (await sum()).includes("1개 준비") && (await order()).join() === before.join() && (await p.locator(".cut").count()) === 0);
+await p.locator(".have").first().click(); await p.locator(".swipe").getByText("집에 있음").waitFor(); ok("집에 있는 재료 표시, 자리는 그대로", (await sum()).includes("2개 준비") && (await order()).join() === before.join());
 await p.getByLabel("더 살 것 적기").fill("키친타월"); await btn("넣기").click(); await p.locator(".extra").getByText("키친타월").waitFor();
-await p.reload(); await p.getByRole("button", { name: "다음 주" }).click(); await p.locator(".ready").waitFor(); ok("새로고침해도 장보기 표시 유지", (await sum()).includes("2개 준비") && (await p.locator(".extra").innerText()).includes("키친타월"));
-await p.getByLabel(item + " 되돌리기").click(); await p.getByLabel(item + " 샀어요").waitFor(); ok("잘못 누른 것을 되돌림", (await sum()).includes("1개 준비"));
+await p.reload(); await p.getByRole("button", { name: "다음 주" }).click(); await p.locator(".swipe .off").first().waitFor(); ok("새로고침해도 장보기 표시 유지", (await sum()).includes("2개 준비") && (await p.locator(".extra").innerText()).includes("키친타월"));
+await p.getByLabel(item + " 샀어요").click(); await p.waitForTimeout(200); ok("잘못 누른 것을 되돌림", (await sum()).includes("1개 준비"));
 
 // 장보기: 옆으로 밀어 빼기 (마우스, 그다음 손가락)
 const good = (n) => p.locator(".swipe > li").filter({ has: p.getByText(n, { exact: true }) });
 const slide = async (n, dx, dy = 0) => { const r = good(n); await r.scrollIntoViewIfNeeded(); const c = await r.boundingBox(), x = c.x + c.width / 2, y = c.y + c.height / 2; await p.mouse.move(x, y); await p.mouse.down(); for (let i = 1; i <= 8; i++) { await p.mouse.move(x + dx * i / 8, y + dy * i / 8); await p.waitForTimeout(25); } await p.mouse.up(); await p.waitForTimeout(350); };
-const all0 = Number((await sum()).match(/^\d+/)[0]), names = await p.locator(".aisle:not(.ready) .swipe:not(.extra) .good-name b").allInnerTexts();
-await slide(names[0], -60); ok("조금만 밀면 그대로 있고 체크되지 않음", (await good(names[0]).count()) === 1 && (await p.getByLabel(names[0] + " 샀어요").count()) === 1);
+const all0 = Number((await sum()).match(/^\d+/)[0]), names = await p.locator(".swipe:not(.extra) .good-name b:not(.off)").allInnerTexts();
+await slide(names[0], -60); ok("조금만 밀면 그대로 있고 체크되지 않음", (await good(names[0]).count()) === 1 && !(await p.getByLabel(names[0] + " 샀어요").isChecked()));
 await slide(names[0], 5, 60); ok("위아래로 움직이면 빠지지 않음", (await good(names[0]).count()) === 1);
 await slide(names[0], -200); ok("왼쪽으로 밀면 목록에서 빠지고 개수도 줄어듦", (await good(names[0]).count()) === 0 && (await sum()).startsWith(`${all0 - 1}개`));
 await btn("되돌리기").click(); ok("되돌리기를 누르면 돌아옴", (await good(names[0]).count()) === 1 && (await sum()).startsWith(`${all0}개`));
@@ -176,6 +177,9 @@ await btn(names[0] + " 목록에서 빼기").click(); ok("키보드로도 빼고
   const t = await (await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, storageState: await p.context().storageState() })).newPage(), cdp = await t.context().newCDPSession(t);
   await t.goto(base + "/shop"); await t.getByRole("button", { name: "다음 주" }).click(); const r = t.locator(".swipe > li").first(), n = await r.locator("b").innerText(); await r.scrollIntoViewIfNeeded(); const c = await r.boundingBox(), y = c.y + c.height / 2;
   const touch = (type, x, yy = y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: yy }] });
+  await r.tap(); await t.waitForTimeout(400); const tapped = (await r.locator("b").innerText()) === n && (await r.locator("input").isChecked()); await r.tap(); await t.waitForTimeout(400);
+  ok("손가락으로 누르면 체크만 되고, 다시 누르면 풀림", tapped && !(await r.locator("input").isChecked()) && (await t.locator(".cut").count()) === 0);
+  if (process.env.SHOT) { await r.tap(); await t.locator(".have").nth(1).tap(); await t.waitForTimeout(300); await t.screenshot({ path: process.env.SHOT.replace(".png", "-tap.png") }); await r.tap(); }
   await touch("touchStart", 300); for (let x = 285; x >= 90; x -= 15) { await touch("touchMove", x); await t.waitForTimeout(16); }
   if (process.env.SHOT) await t.screenshot({ path: process.env.SHOT });
   await touch("touchEnd"); await t.waitForTimeout(400); ok("손가락으로 밀어서 뺌", (await t.locator(".snackbar").innerText()).includes(n) && (await t.locator(".cut summary").innerText()).includes("1"));

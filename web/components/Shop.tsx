@@ -79,18 +79,18 @@ function Body({ today, p, demo }: { today: string; p: Profile; demo: boolean }) 
       {!demo && todo.length > 0 && !cut.length && <p className="hint swipe-tip">안 살 재료는 옆으로 밀면 목록에서 빠져요.</p>}
 
       {AISLES.map((a) => {
-        const list = todo.filter((r) => r.item.aisle === a.id);
+        const list = rows.filter((r) => r.item.aisle === a.id && !cut.includes(r)); // 체크해도 자리를 옮기지 않는다. 미는 것만 목록에서 뺀다
         return list.length > 0 && (
           <section key={a.id} className="aisle" aria-label={a.name}>
             <h2>{a.name}</h2>
-            <ul className={demo ? "goods" : "goods swipe"}>{list.map(({ item, left }) => demo
+            <ul className={demo ? "goods" : "goods swipe"}>{list.map(({ item, left }) => { const off = !left.length; return demo
               ? <li key={item.name}><div className="buy"><span className="good-name"><b>{item.name}</b><small>{amount(item.name, left.length * p.people)}</small>{uses(item, left)}</span></div></li>
               : <Swipe key={item.name} onDrop={() => skip(item)}>
-                  <label><input type="checkbox" checked={false} onChange={() => mark(item, "bought")} aria-label={`${item.name} 샀어요`} />
-                      <span className="good-name"><b>{item.name}</b><small>{amount(item.name, left.length * p.people)}{left.length < item.uses.length && " 더"}</small>{uses(item, left)}</span></label>
-                  <button className="have" onClick={() => mark(item, "have")} aria-label={`${item.name} 집에 있어요`}>집에 있어요</button>{dropBtn(item)}
-                </Swipe>
-            )}</ul>
+                  <label><input type="checkbox" checked={off} onChange={() => (off ? undo(item.name) : mark(item, "bought"))} aria-label={`${item.name} 샀어요`} />
+                    <span className="good-name"><b className={off ? "off" : undefined}>{item.name}</b><small>{off ? (shop.marks[item.name]?.how === "have" ? "집에 있음" : "샀음") : <>{amount(item.name, left.length * p.people)}{left.length < item.uses.length && " 더"}</>}</small>{uses(item, off ? item.uses : left)}</span></label>
+                  {!off && <button className="have" onClick={() => mark(item, "have")} aria-label={`${item.name} 집에 있어요`}>집에 있어요</button>}{dropBtn(item)}
+                </Swipe>;
+            })}</ul>
           </section>
         );
       })}
@@ -103,14 +103,6 @@ function Body({ today, p, demo }: { today: string; p: Profile; demo: boolean }) 
             <label><input type="checkbox" checked={x.done} onChange={() => save({ ...shop, extra: shop.extra.map((y) => (y === x ? { ...y, done: !y.done } : y)) })} /><span className="good-name"><b className={x.done ? "off" : undefined}>{x.name}</b></span></label>
             <button className="icon-btn bare" aria-label={`${x.name} 지우기`} onClick={() => cutExtra(x, true)}><Icon name="close" size={18} /></button>
           </Swipe>))}</ul>}
-      </section>}
-
-      {done.length > 0 && <section className="aisle ready" aria-label="준비한 재료">
-        <h2>준비한 재료 {done.length}</h2>
-        <ul className="goods swipe">{done.map(({ item }) => (
-          <Swipe key={item.name} onDrop={() => skip(item)}><label><input type="checkbox" checked onChange={() => undo(item.name)} aria-label={`${item.name} 되돌리기`} />
-            <span className="good-name"><b className="off">{item.name}</b><small>{shop.marks[item.name]?.how === "have" ? "집에 있음" : "샀음"}</small></span></label>{dropBtn(item)}</Swipe>
-        ))}</ul>
       </section>}
 
       {!demo && cut.length > 0 && <details className="aisle cut"><summary>뺀 재료 {cut.length}</summary>
